@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Mini_Demo.Report/StaticResources/RegisteredResources/background-static.png" alt="Superstore Insights visual theme: a warm neutral canvas with teal and copper accents" width="100%">
+  <img src="Mini_Demo.Report/StaticResources/RegisteredResources/logo.svg" alt="Superstore Insights icon: SS monogram with rising sales bars" width="72" height="72">
 </p>
 
 <div align="center">

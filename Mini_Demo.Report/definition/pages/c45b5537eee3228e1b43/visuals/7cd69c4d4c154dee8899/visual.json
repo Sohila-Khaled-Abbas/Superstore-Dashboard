@@ -4,7 +4,7 @@
   "position": {
     "x": 72,
     "y": 416,
-    "z": 7000,
+    "z": 6000,
     "height": 68,
     "width": 392,
     "tabOrder": 4000
@@ -301,6 +301,13 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Open the Profit Drivers page'"
                 }
               }
             }

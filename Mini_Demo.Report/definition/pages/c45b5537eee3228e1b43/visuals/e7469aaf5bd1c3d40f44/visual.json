@@ -4,7 +4,7 @@
   "position": {
     "x": 72,
     "y": 336,
-    "z": 6000,
+    "z": 5000,
     "height": 68,
     "width": 392,
     "tabOrder": 3000
@@ -339,6 +339,13 @@
               "expr": {
                 "Literal": {
                   "Value": "''"
+                }
+              }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Open the Executive Overview page'"
                 }
               }
             }

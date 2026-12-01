@@ -4,7 +4,7 @@
   "position": {
     "x": 72,
     "y": 648,
-    "z": 9000,
+    "z": 8000,
     "height": 68,
     "width": 392,
     "tabOrder": 6000
@@ -345,7 +345,14 @@
             "showDefaultTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Clear all slicers'"
                 }
               }
             }

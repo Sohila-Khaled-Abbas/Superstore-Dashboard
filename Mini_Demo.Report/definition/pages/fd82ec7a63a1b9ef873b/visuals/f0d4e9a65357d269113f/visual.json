@@ -289,6 +289,13 @@
                   "Value": "'70f8bb9a8a5393ef0805'"
                 }
               }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Open Home page'"
+                }
+              }
             }
           }
         }

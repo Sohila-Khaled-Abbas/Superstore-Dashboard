@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9708599d82734e0287cc",
+  "position": {
+    "x": 1621,
+    "y": 1412,
+    "z": 18750,
+    "height": 700,
+    "width": 1070,
+    "tabOrder": 16000
+  },
+  "visualGroup": {
+    "displayName": "Top 5 States by Sales",
+    "groupMode": "ScaleMode"
+  }
+}

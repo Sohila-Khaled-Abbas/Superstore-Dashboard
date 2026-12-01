@@ -4,7 +4,7 @@
   "position": {
     "x": 72,
     "y": 256,
-    "z": 5000,
+    "z": 4000,
     "height": 68,
     "width": 392,
     "tabOrder": 2000
@@ -287,6 +287,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'70f8bb9a8a5393ef0805'"
+                }
+              }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Open Home page'"
                 }
               }
             }

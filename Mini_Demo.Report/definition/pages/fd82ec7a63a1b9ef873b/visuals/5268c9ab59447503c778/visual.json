@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "5268c9ab59447503c778",
   "position": {
-    "x": 544,
-    "y": 748,
+    "x": 24,
+    "y": 108,
     "z": 13500,
     "height": 508,
     "width": 1572,
-    "tabOrder": 6008
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
@@ -128,14 +128,14 @@
             "enableHighlight": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
             "enableSelection": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -197,6 +197,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataLimit": [
+        {
+          "properties": {
+            "enableIncrementalDataUpdates": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -280,5 +293,6 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  }
+  },
+  "parentGroupName": "7d121c959c627792d018"
 }

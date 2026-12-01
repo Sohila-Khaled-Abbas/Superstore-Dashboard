@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "7d121c959c627792d018",
+  "position": {
+    "x": 520,
+    "y": 640,
+    "z": 13968,
+    "height": 740,
+    "width": 1620,
+    "tabOrder": 17001
+  },
+  "visualGroup": {
+    "displayName": "Profit & Margin",
+    "groupMode": "ScaleMode"
+  }
+}

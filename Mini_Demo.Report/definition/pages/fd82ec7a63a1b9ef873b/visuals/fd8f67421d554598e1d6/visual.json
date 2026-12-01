@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "fd8f67421d554598e1d6",
+  "position": {
+    "x": 2172,
+    "y": 640,
+    "z": 13984,
+    "height": 740,
+    "width": 1620,
+    "tabOrder": 17001
+  },
+  "visualGroup": {
+    "displayName": "Discount Margin",
+    "groupMode": "ScaleMode"
+  }
+}

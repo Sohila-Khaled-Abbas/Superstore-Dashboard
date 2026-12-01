@@ -289,6 +289,13 @@
                   "Value": "'c45b5537eee3228e1b43'"
                 }
               }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Open the Executive Overview page'"
+                }
+              }
             }
           }
         }

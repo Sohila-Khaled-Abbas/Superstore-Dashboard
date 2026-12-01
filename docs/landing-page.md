@@ -16,7 +16,7 @@ Do not treat the standalone values or refresh timestamp as current dashboard res
 
 ## Report screenshot and recording
 
-The repository includes a screenshot of the actual Home report page at [1920 × 1080](../images/Home-Page-FHD.png), along with the [original capture](../images/Home-Page.png). The Full HD version is resampled from the original capture; it is not a new Power BI render. The [dashboard recording](../video/Live-Dashboard.mp4) is also included as a visual reference.
+The repository includes an [original capture of the actual Home report page](../images/Home-Page.png) and a [dashboard recording](../video/Live-Dashboard.mp4). For all available visual references and refresh guidance, see [Media, screenshots & previews](media-and-preview.md).
 
 The screenshot is a static capture of one report state. Its values, selected page, and filter state may not match the live report after filters or data refreshes change.
 

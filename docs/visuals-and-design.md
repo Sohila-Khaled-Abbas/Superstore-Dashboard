@@ -14,7 +14,7 @@ These are custom visuals in the Power BI report, not stand-alone web pages. To r
 
 ## Current page composition
 
-The screenshots show the current analytical layout and are available as [Full HD references](../images/). The `-FHD` images are resampled 1920 × 1080 copies; the original captures remain alongside them. The [dashboard recording](../video/Live-Dashboard.mp4) is provided for additional context.
+The screenshots show the current analytical layout and are available in [`images/`](../images/). The [dashboard recording](../video/Live-Dashboard.mp4) is provided for additional context. See [Media, screenshots & previews](media-and-preview.md) for capture details and refresh guidance.
 
 | Page | Visible analysis |
 |:---|:---|

@@ -18,7 +18,7 @@ The Executive Overview's main chart can switch between Total Sales, Total Profit
 
 The analysis pages share year, region, segment, and category filters in a filter drawer. Users can reset filters and select chart marks to cross-filter other visuals. The Home page introduces the report and describes the basic flow: choose a year, open the drawer for more filters, and click a chart to filter the page.
 
-The repository's [Full HD screenshots](../images/) and [dashboard recording](../video/Live-Dashboard.mp4) provide visual references for these layouts. The screenshot files ending in `-FHD` are 1920 × 1080 resampled copies of the original captures. They show a static filter state and are not a substitute for checking the live report.
+The repository's [dashboard screenshots](../images/) and [dashboard recording](../video/Live-Dashboard.mp4) provide visual references for these layouts. The captures show a static filter state and are not a substitute for checking the live report. See [Media, screenshots & previews](media-and-preview.md) for the available assets and how to update them.
 
 > [!NOTE]
 > Before editing visual geometry by hand, compare the change in Power BI Desktop. The serialized PBIP JSON records positions and tab order, but Power BI Desktop remains the source of truth for visual rendering and grouping.

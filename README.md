@@ -45,15 +45,17 @@
 The analysis pages provide a filter drawer for year, region, segment, and category, plus reset and cross-filter interactions. The screenshots below are static references; live values change with report filters and refreshes.
 
 <details>
-<summary><strong>Full HD screenshots and recording</strong></summary>
+<summary><strong>Screenshots and recording</strong></summary>
 
-The `-FHD` PNGs are 1920 × 1080 resampled versions of the original captures in [`images/`](images/). The original files are retained.
+The repository includes original dashboard captures and a walkthrough video:
 
 | Home | Executive Overview | Profit Drivers |
 |:---:|:---:|:---:|
-| [Open screenshot](images/Home-Page-FHD.png) | [Open screenshot](images/Executive-Overview-FHD.png) | [Open screenshot](images/Profit-Drivers-FHD.png) |
+| [Open screenshot](images/Home-Page.png) | [Open screenshot](images/Executive-Overview.png) | [Open screenshot](images/Profit-Drivers.png) |
 
-[Open the supplied dashboard recording](video/Live-Dashboard.mp4).
+[Open the dashboard recording](video/Live-Dashboard.mp4).
+
+See [Media, screenshots & previews](docs/media-and-preview.md) for asset details and usage guidance.
 
 </details>
 
@@ -181,7 +183,7 @@ cd Superstore-Dashboard
 | [`report/Mini_Demo.SemanticModel/`](report/Mini_Demo.SemanticModel/) | TMDL tables, relationships, and DAX measures |
 | [`data/`](data/) | Source datasets, including [`data/Sample - Superstore.csv`](data/Sample%20-%20Superstore.csv) |
 | [`html/`](html/) | Standalone 4K design preview at [`html/home-page.html`](html/home-page.html) |
-| [`images/`](images/) | Original and Full HD dashboard screenshots |
+| [`images/`](images/) | Original dashboard screenshots |
 | [`video/`](video/) | Dashboard recording |
 | [`report/`](report/) | Reserved report output/export area |
 | [`tools/`](tools/) | Project validation and report-generation scripts |
@@ -206,6 +208,7 @@ The check parses the PBIP and report/model JSON, verifies the three report pages
 | [Data model](docs/data-model.md) | Tables, relationships, data lifecycle, lineage, modeling standards, and DAX measure groups |
 | [Dashboard landing page](docs/landing-page.md) | The Home-page design, static preview, and how it relates to the live Power BI page |
 | [Visuals, bookmarks & design](docs/visuals-and-design.md) | Deneb, HTML Content, filter bookmarks, and visual design choices |
+| [Media, screenshots & previews](docs/media-and-preview.md) | Dashboard captures, recording, standalone preview, and asset maintenance |
 | [Contributing](CONTRIBUTING.md) | Validation and contribution workflow |
 
 ## Data provenance and reuse

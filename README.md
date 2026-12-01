@@ -34,6 +34,28 @@
 | **Dataset** | [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final) |
 | **Live report** | [Open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9) |
 
+## What's new
+
+> **December 2026 report refresh** — visual hierarchy, tab navigation, tooltips, and analytical cards were refined across the analysis pages.
+
+| Area | Update |
+|:---|:---|
+| **Executive Overview** | Reworked visual positions and stacking order; added `Sales By Category`, `Top 5 States by Sales`, and `Sales by Segment`. |
+| **Profit Drivers** | Refined visual alignment and z-order; added the `Profit & Margin` card. |
+| **Navigation** | Updated report tab order and landing-page configuration for a clearer reading and interaction flow. |
+| **Context** | Added or updated tooltips on selected visuals to improve explanatory detail. |
+| **Packaging** | Rebuilt the packaged [`Mini_Demo.pbix`](Mini_Demo.pbix) with the latest report layout. |
+
+<details>
+<summary><strong>Implementation details</strong></summary>
+
+- Visual positions and z-index values were adjusted in the PBIP visual definitions.
+- Tab order was updated so keyboard and selection navigation follows the intended page layout.
+- New cards and chart visuals were assigned to their respective report groups.
+- `Mini_Demo.Report/definition/pages/pages.json` continues to define the report order and active/landing page.
+
+</details>
+
 ## The report
 
 | Page | What it is for |

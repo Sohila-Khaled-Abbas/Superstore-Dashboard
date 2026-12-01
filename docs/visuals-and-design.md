@@ -12,6 +12,24 @@ This guide explains how the existing custom visuals and filter-panel bookmarks a
 
 These are custom visuals in the Power BI report, not stand-alone web pages. To render them, open the report in Power BI Desktop or Power BI Service in an environment where the Deneb and HTML Content visuals are available and permitted by the organization's Power BI administrator.
 
+## December 2026 layout update
+
+The report received a layout and interaction pass across the two analysis pages.
+
+| Page | New or clarified visual | Interaction/layout update |
+|:---|:---|:---|
+| **Executive Overview** | `Sales By Category`, `Top 5 States by Sales`, `Sales by Segment` | Updated positions, z-order, grouping, tab order, and selected tooltips. |
+| **Profit Drivers** | `Profit & Margin` | Refined alignment and stacking; updated tab order and selected tooltip context. |
+| **All pages** | Report visual layer | Updated visual positions and z-index values for predictable overlap and navigation. |
+
+### Maintain visual hierarchy
+
+1. Keep background panels behind cards and charts by preserving the visual z-order.
+2. Place navigation and filter controls where they appear in the intended tab sequence.
+3. Avoid overlapping text or tooltips when resizing a visual on the 3840 × 2160 canvas.
+4. Retest both pointer hover and keyboard selection after changing `tabOrder` or visual groups.
+5. Keep the Home page as the active and landing page unless the report's opening experience is intentionally redesigned.
+
 ## Deneb: declarative chart specifications
 
 The report uses Deneb with **Vega-Lite** specifications for five custom charts:

@@ -12,6 +12,20 @@ This project is a 4K Power BI report named `Mini_Demo`, presented as **Superstor
 
 All three pages use a 3840 × 2160 canvas. The report definition includes HTML Content and Deneb custom visuals, native visuals, slicers, action buttons, themes, SVG icons, and background resources.
 
+## Latest report organization
+
+The report layout was refined in December 2026 to improve visual hierarchy and navigation:
+
+- **Visual stacking and positions:** z-index values and object positions were updated across the analysis pages for more consistent overlap and layer management.
+- **Keyboard and selection flow:** tab order was adjusted to follow the visual reading sequence.
+- **Executive Overview:** added `Sales By Category`, `Top 5 States by Sales`, and `Sales by Segment` visual groups.
+- **Profit Drivers:** added `Profit & Margin` and refined related visual alignment.
+- **Context and guidance:** tooltips were added or refreshed for selected visuals.
+- **Page startup:** the report page configuration still keeps the Home page as the active and landing page.
+
+> [!NOTE]
+> Before editing visual geometry by hand, compare the change in Power BI Desktop. The serialized PBIP JSON records positions and tab order, but Power BI Desktop remains the source of truth for visual rendering and grouping.
+
 For details on editing Deneb specifications and HTML measures, using filter bookmarks, and maintaining the design system, see [Visuals, bookmarks & design](visuals-and-design.md).
 
 The standalone [`home-page.html`](../home-page.html) is the design preview for the dashboard's Home landing page. Read the [dashboard landing-page guide](landing-page.md) for its layout, static sample values, and relationship to the interactive Power BI page.

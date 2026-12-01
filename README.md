@@ -1,107 +1,193 @@
+<p align="center">
+  <img src="Mini_Demo.Report/StaticResources/RegisteredResources/background-static.png" alt="Superstore Insights visual theme: a warm neutral canvas with teal and copper accents" width="100%">
+</p>
+
 <div align="center">
 
-# Superstore Dashboard
+# Superstore Insights
 
-### A Power BI walkthrough of retail sales, customers, products, and profit
+### `Mini_Demo` · a 4K Power BI report for retail performance and profit drivers
 
-[![Power BI](https://img.shields.io/badge/Power%20BI-Interactive%20report-F2C811?logo=powerbi&logoColor=111827)](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9)
+[![Power BI report](https://img.shields.io/badge/Power%20BI-Open%20live%20report-F2C811?logo=powerbi&logoColor=111827)](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9)
 [![Validation](https://github.com/Sohila-Khaled-Abbas/Superstore-Dashboard/actions/workflows/validate-project.yml/badge.svg)](https://github.com/Sohila-Khaled-Abbas/Superstore-Dashboard/actions/workflows/validate-project.yml)
-[![Power BI Project](https://img.shields.io/badge/Format-PBIP%20%2B%20PBIX-0F766E)](#project-files)
+[![PBIP + PBIX](https://img.shields.io/badge/Power%20BI-PBIP%20%2B%20PBIX-0F766E)](#project-contents)
 
-**[Open the live dashboard](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9)**
+**[Open the published interactive dashboard ↗](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9)**
+
+*Explore the report pages, inspect the semantic model, or open the packaged `.pbix` in Power BI Desktop.*
 
 </div>
 
 ---
 
-## At a glance
+## Project snapshot
 
 | | |
 |---|---|
-| **Built with** | Power BI Desktop, DAX, Power Query |
-| **Project formats** | Power BI Project (`.pbip`) and packaged report (`.pbix`) |
-| **Dataset** | Sample Superstore order-line data |
-| **Focus** | Sales performance, customers, product mix, geography, shipping, and profitability |
-| **Live version** | [View on Power BI](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9) |
+| **Repository** | `Superstore-Dashboard` |
+| **In-report brand** | `Superstore Insights` |
+| **Purpose** | Analyze the Sample Superstore retail orders dataset |
+| **Report** | `Mini_Demo` — Home, Executive Overview, and Profit Drivers |
+| **Canvas** | 3 report pages designed at **3840 × 2160** |
+| **Model** | `Fact_Orders` with date, product, customer, and geography dimensions |
+| **Authoring** | Power BI Desktop, DAX, Power Query (M), TMDL |
+| **Dataset** | [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final) |
+| **Live report** | [Open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9) |
 
-## What you'll find
+## The report
 
-- **A multi-page analytical report** for exploring retail performance and its drivers.
-- **A dimensional semantic model** with order facts and customer, product, geography, and date dimensions.
-- **Reusable DAX measures** for sales, profit, margin, time comparisons, order value, and discount analysis.
-- **A Power BI theme and report assets** for a consistent warm-neutral and teal visual style.
-- **Validation tooling and project notes** to make the report easier to inspect and share.
+| Page | What it is for |
+|:---|:---|
+| **Home** | A designed landing page that introduces the report and guides users into the analysis. |
+| **Executive Overview** | A high-level view of sales, year-over-year movement, regional demand, and customer-segment trends. |
+| **Profit Drivers** | A closer look at sub-category profitability, discount impact, and order-to-shipment performance. |
 
-## Explore the report
+Interactive filters include fiscal year, region, customer segment, and product category. The report uses HTML Content and Deneb custom visuals alongside native Power BI visuals, slicers, bookmarks, and navigation buttons.
 
-<div align="center">
+<details>
+<summary><strong>Design details</strong></summary>
 
-| Start here | Investigate | Understand |
-|:---:|:---:|:---:|
-| **Sales & orders**<br>Follow performance over time | **Products & customers**<br>Compare mix and segments | **Profit & fulfillment**<br>Spot margin and shipping patterns |
+- 4K page layouts sized at 3840 × 2160.
+- A warm neutral canvas (`#F7F5F0`) with teal (`#0F766E`) and copper (`#C2410C`) accents.
+- A custom Power BI theme, reusable SVG icons, and static/animated background resources.
+- A landing-page design is also available as [`home-page.html`](home-page.html).
 
-[**Launch the interactive Power BI report ↗**](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9)
+</details>
 
-</div>
+## Project process
 
-> **Note:** GitHub does not render Power BI `<iframe>` embeds in README files. The link above opens the published report in Power BI. See the [project guide](docs/PROJECT_GUIDE.md#view-the-published-report) for an embeddable iframe snippet.
+Follow the data from source to published report. The editable PBIP project and its documentation are versioned on GitHub, where each change runs through structural validation.
+
+```mermaid
+flowchart LR
+    subgraph S["01 · SOURCE"]
+        CSV["Kaggle dataset<br/>Sample - Superstore.csv"]
+        PQ["Power Query (M)<br/>21 source columns"]
+    end
+
+    subgraph M["02 · MODEL"]
+        Fact["Fact_Orders<br/>Order-line facts"]
+        Dims["Calculated dimensions<br/>Date · Product · Customer · Geography"]
+        Measures["_Measures<br/>DAX calculations"]
+        Model["Semantic model"]
+    end
+
+    subgraph R["03 · REPORT"]
+        PBIP["Mini_Demo.pbip<br/>Editable project"]
+        Pages["4K report pages<br/>Home · Executive Overview · Profit Drivers"]
+        PBIX["Mini_Demo.pbix<br/>Packaged report"]
+    end
+
+    subgraph D["04 · SHARE"]
+        GitHub["GitHub repository<br/>Source · data · docs"]
+        CI["GitHub Actions<br/>Project validation"]
+        Service["Power BI Service<br/>Published dashboard"]
+    end
+
+    CSV --> PQ --> Fact
+    Fact --> Dims
+    Fact --> Model
+    Dims --> Model
+    Measures --> Model
+    Model --> PBIP
+    PBIP --> Pages --> PBIX --> Service
+    PBIP --> GitHub --> CI
+
+    classDef source fill:#fff7ed,stroke:#c2410c,color:#7c2d12,stroke-width:2px;
+    classDef model fill:#ecfeff,stroke:#0f766e,color:#134e4a,stroke-width:2px;
+    classDef report fill:#eff6ff,stroke:#2563eb,color:#1e3a8a,stroke-width:2px;
+    classDef delivery fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95,stroke-width:2px;
+    class CSV,PQ source;
+    class Fact,Dims,Measures,Model model;
+    class PBIP,Pages,PBIX report;
+    class GitHub,CI,Service delivery;
+    style S fill:#fffaf5,stroke:#fed7aa,stroke-width:1px;
+    style M fill:#f0fdfa,stroke:#99f6e4,stroke-width:1px;
+    style R fill:#f8faff,stroke:#bfdbfe,stroke-width:1px;
+    style D fill:#faf8ff,stroke:#ddd6fe,stroke-width:1px;
+    linkStyle default stroke:#64748b,stroke-width:2px;
+```
+
+## Model at a glance
+
+The semantic model separates order-line facts from reusable descriptive dimensions. `Order Date` is the active date relationship; `Ship Date` is available through a separate inactive relationship.
+
+```mermaid
+flowchart LR
+    CSV["Sample - Superstore.csv"] --> M["Power Query (M)"]
+    M --> F["Fact_Orders"]
+    Date["Dim_Date"] -->|"Order Date · active"| F
+    Date -.->|"Ship Date · inactive"| F
+    Product["Dim_Product"] --> F
+    Customer["Dim_Customer"] --> F
+    Geo["Dim_Geography"] --> F
+    Measures["_Measures · DAX"] --> Report["Report visuals"]
+    F --> Report
+```
+
+The `_Measures` table includes sales and profit KPIs, order and customer counts, time comparisons, product ranking, discount analysis, and shipping metrics. See the [data-model guide](docs/data-model.md) for table details and measure examples.
+
+For examples and editing guidance on the Deneb and HTML Content visuals, filter-panel bookmarks, and the dashboard's visual system, see [Visuals, bookmarks & design](docs/visuals-and-design.md).
 
 ## Get started
 
-### View or edit in Power BI Desktop
+### View the packaged report
+
+Open [`Mini_Demo.pbix`](Mini_Demo.pbix) in Power BI Desktop to explore the packaged report.
+
+### Work with the editable project
 
 1. Clone or download this repository.
-2. Open `Mini_Demo.pbix` for a packaged copy of the report, or open `Mini_Demo.pbip` to work with the project files.
-3. If you use the PBIP project and need to refresh data, update its CSV source to the local `Sample - Superstore.csv` file in Power Query. The current source expression contains the original author's Windows path; details are in the [project guide](docs/PROJECT_GUIDE.md#data-source-and-portability).
+2. Open [`Mini_Demo.pbip`](Mini_Demo.pbip) in Power BI Desktop.
+3. If you need to refresh data, repoint the `Fact_Orders` query to your local copy of `Sample - Superstore.csv`.
 
-### Clone the repository
+> **Refresh note:** The current Power Query source contains the original author's absolute Windows path. The PBIP files are intentionally unchanged; instructions for reconnecting the CSV are in the [project guide](docs/project-guide.md#data-source-and-portability).
 
 ```powershell
 git clone https://github.com/Sohila-Khaled-Abbas/Superstore-Dashboard.git
 cd Superstore-Dashboard
 ```
 
-### Validate the project files
+## Project contents
 
-The repository check parses the PBIP and report/model JSON, verifies the report page structure, and checks the bundled CSV header.
+| Path | Description |
+|---|---|
+| [`Mini_Demo.pbix`](Mini_Demo.pbix) | Packaged Power BI report |
+| [`Mini_Demo.pbip`](Mini_Demo.pbip) | Power BI Project entry point |
+| [`Mini_Demo.Report/`](Mini_Demo.Report/) | Page definitions, visuals, themes, and registered resources |
+| [`Mini_Demo.SemanticModel/`](Mini_Demo.SemanticModel/) | TMDL tables, relationships, and DAX measures |
+| [`Sample - Superstore.csv`](Sample%20-%20Superstore.csv) | Source order-line data |
+| [`home-page.html`](home-page.html) | Standalone 4K landing-page design |
+| [`tools/`](tools/) | Project validation and report-generation scripts |
+| [`docs/`](docs/) | Project, model, visual, bookmark, and design guides |
+
+## Validate the repository
+
+Run the standard-library-only structural check from the project root:
 
 ```powershell
 python tools/validate_project.py
 ```
 
-The check uses only the Python standard library and runs automatically in GitHub Actions for pushes and pull requests.
+The check parses the PBIP and report/model JSON, verifies the three report pages, and checks the CSV header. GitHub Actions runs it on pushes and pull requests; it does not refresh the semantic model or replace checking visuals in Power BI Desktop.
 
-## Project files
+## Further reading
 
-```text
-.
-├── Mini_Demo.pbip                  # Power BI Project entry point
-├── Mini_Demo.pbix                  # Packaged Power BI report
-├── Mini_Demo.Report/               # Report pages, visuals, themes, and assets
-├── Mini_Demo.SemanticModel/         # TMDL model, dimensions, relationships, and measures
-├── Sample - Superstore.csv         # Source data used by the model
-├── home-page.html                  # Standalone 4K landing-page design
-├── tools/                          # Report builders and validation script
-├── docs/                           # Project and data-model documentation
-└── .github/                        # Issue templates and automated validation
-```
-
-## Documentation
-
-| Guide | What's inside |
+| Guide | Covers |
 |---|---|
-| [Project guide](docs/PROJECT_GUIDE.md) | Open, refresh, publish, and troubleshoot the report |
-| [Data model](docs/DATA_MODEL.md) | Tables, relationships, key fields, and measure families |
-| [Contributing](CONTRIBUTING.md) | A small, practical contribution workflow |
+| [Project guide](docs/project-guide.md) | Report pages, opening the PBIX/PBIP, refreshing data, and publishing |
+| [Data model](docs/data-model.md) | Tables, relationships, source fields, and DAX measure groups |
+| [Visuals, bookmarks & design](docs/visuals-and-design.md) | Deneb, HTML Content, filter bookmarks, and visual design choices |
+| [Contributing](CONTRIBUTING.md) | Validation and contribution workflow |
 
-## Data and reuse
+## Data provenance and reuse
 
-`Sample - Superstore.csv` is sourced from the [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final). Review the dataset page's attribution and reuse terms before redistributing it or using it outside this learning project. **No open-source license is currently included for this repository**, so public visibility should not be interpreted as permission to reuse its contents.
+The bundled CSV is sourced from the [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final). Check the dataset page for current attribution and reuse terms before redistributing the data. This repository does not currently include an open-source license.
 
 ---
 
 <div align="center">
 
-Made for learning, exploration, and better retail questions.
+**Built for learning and hands-on retail analytics.**
 
 </div>

@@ -1,0 +1,2053 @@
+/// Dedicated home for explicit business measures.
+table _Measures
+	lineageTag: bb4b5d56-c3c4-412a-8211-be84c911ce7a
+
+	/// Sum of line Sales in the current filter context.
+	measure 'Total Sales' = SUM('Fact_Orders'[Sales])
+		formatString: $#,0.00;($#,0.00);-
+		displayFolder: Sales
+		lineageTag: 4b2ac222-3c2b-44c2-951f-657a03f5efd4
+
+	/// Sum of line Profit in the current filter context; includes losses.
+	measure 'Total Profit' = SUM('Fact_Orders'[Profit])
+		formatString: $#,0.00;($#,0.00);-
+		displayFolder: Profit & Discount
+		lineageTag: 19ef9596-2b70-420d-87c7-0a21fe14f66e
+
+	/// Total Profit divided by Total Sales; returns blank when sales are zero.
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Sales])
+		formatString: 0.0%;(0.0%);-
+		displayFolder: Profit & Discount
+		lineageTag: 04dbd548-503e-41b6-aa48-c57aa3a26896
+
+	/// Distinct count of Order ID in the current filter context.
+	measure Orders = DISTINCTCOUNT('Fact_Orders'[Order ID])
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 654cb613-5e4f-41df-93e6-ceb9f6e10a37
+
+	/// Sum of ordered units in the current filter context.
+	measure 'Total Quantity' = SUM('Fact_Orders'[Quantity])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: f83b924b-6145-49b1-86e9-3509409e8435
+
+	/// Sales from the start of the current calendar year through the current date context.
+	measure 'Sales YTD' = CALCULATE([Total Sales], DATESYTD('Dim_Date'[Date]))
+		formatString: $#,0.00;($#,0.00);-
+		displayFolder: Time Intelligence
+		lineageTag: 71199bc4-9680-471f-84f6-e0018d508102
+
+	/// Sales for the equivalent date period in the previous year.
+	measure 'Sales PY' = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Dim_Date'[Date]))
+		formatString: $#,0.00;($#,0.00);-
+		displayFolder: Time Intelligence
+		lineageTag: a8fee4c7-4f7f-40be-809d-16a9e745f19b
+
+	/// Year-over-year percentage change in Sales versus the equivalent prior-year period.
+	measure 'Sales YoY %' =
+			VAR CurrentSales = [Total Sales]
+			VAR PriorYearSales = [Sales PY]
+			RETURN DIVIDE(CurrentSales - PriorYearSales, PriorYearSales)
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: cd059618-4e44-4232-be4b-04ae605addcb
+
+	/// Month-over-month percentage change in Sales versus the prior month.
+	measure 'Sales MoM %' =
+			VAR CurrentSales = [Total Sales]
+			VAR PriorMonthSales = CALCULATE([Total Sales], DATEADD('Dim_Date'[Date], -1, MONTH))
+			RETURN DIVIDE(CurrentSales - PriorMonthSales, PriorMonthSales)
+		formatString: 0.0%;(0.0%);-
+		displayFolder: Time Intelligence
+		lineageTag: f0845170-9ea7-4f5c-bb5f-7b1df8b9bf73
+
+	/// Year-over-year change in Profit versus the equivalent prior-year period, divided by the absolute prior-year profit so the sign stays correct when prior-year profit is negative.
+	measure 'Profit YoY %' =
+			VAR CurrentProfit = [Total Profit]
+			VAR PriorYearProfit = CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] ) )
+			RETURN DIVIDE ( CurrentProfit - PriorYearProfit, ABS ( PriorYearProfit ) )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: 8d3e8805-91e5-42e9-aa7c-3e020f620867
+
+	/// Returns sales only for the top ten products by sales among the products left visible by slicers and page filters (ranking ignores the visual's own row filter). Use Product Name in the visual.
+	measure 'Top 10 Products by Sales' =
+			VAR CurrentProductSales = [Total Sales]
+			VAR ProductSalesRank =
+			    RANKX ( ALLSELECTED ( 'Dim_Product'[Product Name] ), [Total Sales], CurrentProductSales, DESC, DENSE )
+			RETURN IF ( ProductSalesRank <= 10, CurrentProductSales )
+		formatString: $#,0.00;($#,0.00);-
+		displayFolder: Sales
+		lineageTag: 8fcd7c87-e72c-448a-b074-f9e4bb1a5360
+
+	/// Ranks subcategories by Sales within the current Category context; lower rank is better.
+	measure 'Sales Rank by Category' =
+			VAR CurrentSubcategorySales = [Total Sales]
+			RETURN RANKX(ALL('Dim_Product'[Sub-Category]), [Total Sales], CurrentSubcategorySales, DESC, DENSE)
+		formatString: 0
+		displayFolder: Sales
+		lineageTag: 9e3e85b4-2125-4a1a-bd09-5eb2633e706c
+
+	/// Distinct customers with at least one order in the current filter context (counted on the fact table so date, product, geography and ship-mode filters apply).
+	measure Customers =
+			VAR CustomerCount = DISTINCTCOUNT ( 'Fact_Orders'[CustomerKey] )
+			RETURN CustomerCount
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 7c928273-2ef1-4fad-8dba-f41f3f17e3fc
+
+	/// Total sales divided by distinct order count in the current filter context.
+	measure 'Avg Order Value' =
+			VAR SalesAmount = [Total Sales]
+			VAR OrderCount = [Orders]
+			RETURN DIVIDE(SalesAmount, OrderCount)
+		formatString: $#,0.00;($#,0.00);-
+		displayFolder: Sales
+		lineageTag: f557caa1-e5de-4672-9615-1d62ca373875
+
+	/// Average line-level discount rate in the current filter context.
+	measure 'Avg Discount %' =
+			VAR AverageDiscount = AVERAGE('Fact_Orders'[Discount])
+			RETURN AverageDiscount
+		formatString: 0.0%;(0.0%);-
+		displayFolder: Profit & Discount
+		lineageTag: 209694e9-d1a6-4b5d-844a-9110bd63cb6c
+
+	/// Average calendar days from order to shipment, averaged once per distinct order.
+	measure 'Avg Days to Ship' =
+			VAR OrderShipDurations =
+			    ADDCOLUMNS(
+			        VALUES('Fact_Orders'[Order ID]),
+			        "__DaysToShip", CALCULATE(DATEDIFF(MIN('Fact_Orders'[Order Date]), MAX('Fact_Orders'[Ship Date]), DAY))
+			    )
+			RETURN AVERAGEX(OrderShipDurations, [__DaysToShip])
+		formatString: 0.0
+		displayFolder: Shipping
+		lineageTag: c8503e79-eb9f-4e7d-9c3b-7534ae2eaee9
+
+	/// Average monthly sales across the current month and prior two calendar months.
+	measure 'Sales 3M Moving Avg' =
+			VAR CurrentDate = MAX('Dim_Date'[Date])
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR WindowStart = EOMONTH(CurrentMonthStart, -3) + 1
+			VAR WindowDates = DATESBETWEEN('Dim_Date'[Date], WindowStart, CurrentDate)
+			RETURN
+			    CALCULATE(
+			        AVERAGEX(VALUES('Dim_Date'[Year-Month]), [Total Sales]),
+			        REMOVEFILTERS('Dim_Date'),
+			        WindowDates
+			    )
+		formatString: $#,0.00;($#,0.00);-
+		displayFolder: Time Intelligence
+		lineageTag: 376799d5-8942-4389-acde-29406f5f5c78
+
+	/// Distinct orders whose total profit is negative in the current filter context.
+	measure 'Loss-Making Orders' =
+			VAR OrdersWithProfit =
+			    ADDCOLUMNS(
+			        VALUES('Fact_Orders'[Order ID]),
+			        "__OrderProfit", CALCULATE([Total Profit])
+			    )
+			RETURN COUNTROWS(FILTER(OrdersWithProfit, [__OrderProfit] < 0))
+		formatString: #,0
+		displayFolder: Profit & Discount
+		lineageTag: a12025a1-e02e-47d5-97c4-fa22f8285673
+
+	/// Sub-category with the highest total profit in the current filter context; alphabetically first on ties.
+	measure 'Top Sub-Category by Profit' =
+			VAR SubcategoriesByProfit =
+			    TOPN(
+			        1,
+			        ADDCOLUMNS(VALUES('Dim_Product'[Sub-Category]), "__Profit", [Total Profit]),
+			        [__Profit], DESC,
+			        'Dim_Product'[Sub-Category], ASC
+			    )
+			RETURN CONCATENATEX(SubcategoriesByProfit, 'Dim_Product'[Sub-Category], ", ")
+		displayFolder: Products
+		lineageTag: 7117dd63-98f9-49ad-a066-da2f843261b1
+
+	/// Relative year-over-year change in profit margin versus the equivalent prior-year period, divided by the absolute prior-year margin so the sign stays correct when the prior-year margin is negative.
+	measure 'Margin YoY %' =
+			VAR CurrentMargin = [Profit Margin %]
+			VAR PriorYearMargin = CALCULATE ( [Profit Margin %], SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] ) )
+			RETURN DIVIDE ( CurrentMargin - PriorYearMargin, ABS ( PriorYearMargin ) )
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: 9922447b-34e5-4c5b-8a37-96bd53383051
+
+	/// Year-over-year percentage change in distinct orders versus the equivalent prior-year period.
+	measure 'Orders YoY %' =
+			VAR CurrentOrders = [Orders]
+			VAR PriorYearOrders = CALCULATE([Orders], SAMEPERIODLASTYEAR('Dim_Date'[Date]))
+			RETURN DIVIDE(CurrentOrders - PriorYearOrders, PriorYearOrders)
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: b01d3c20-c1d0-45ce-9d59-cb61585523c6
+
+	/// Average distinct orders per active customer in the current filter context.
+	measure 'Orders per Customer' =
+			VAR OrderCount = [Orders]
+			VAR CustomerCount = [Customers]
+			RETURN DIVIDE(OrderCount, CustomerCount)
+		formatString: 0.00
+		displayFolder: Customers
+		lineageTag: a16895cb-7c4a-4f42-9a21-86eb2bdb0a0a
+
+	/// Customers active in the current context whose first-ever order date falls within the current date context; product, geography and ship-mode filters do not redefine first purchase.
+	measure 'New Customers' =
+			VAR PeriodStart = MIN ( 'Dim_Date'[Date] )
+			VAR PeriodEnd = MAX ( 'Dim_Date'[Date] )
+			VAR ActiveCustomers =
+			    ADDCOLUMNS (
+			        VALUES ( 'Fact_Orders'[CustomerKey] ),
+			        "__FirstOrderDate",
+			            CALCULATE (
+			                MIN ( 'Fact_Orders'[Order Date] ),
+			                REMOVEFILTERS ( 'Dim_Date' ),
+			                REMOVEFILTERS ( 'Dim_Product' ),
+			                REMOVEFILTERS ( 'Dim_Geography' ),
+			                REMOVEFILTERS ( 'Fact_Orders'[Ship Mode] )
+			            )
+			    )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            ActiveCustomers,
+			            [__FirstOrderDate] >= PeriodStart && [__FirstOrderDate] <= PeriodEnd
+			        )
+			    )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: a54a5e0a-2185-4361-834c-48e614e302a4
+
+	/// Customers active in the current context whose first-ever order date is before the start of the current date context; product, geography and ship-mode filters do not redefine first purchase.
+	measure 'Returning Customers' =
+			VAR PeriodStart = MIN ( 'Dim_Date'[Date] )
+			VAR ActiveCustomers =
+			    ADDCOLUMNS (
+			        VALUES ( 'Fact_Orders'[CustomerKey] ),
+			        "__FirstOrderDate",
+			            CALCULATE (
+			                MIN ( 'Fact_Orders'[Order Date] ),
+			                REMOVEFILTERS ( 'Dim_Date' ),
+			                REMOVEFILTERS ( 'Dim_Product' ),
+			                REMOVEFILTERS ( 'Dim_Geography' ),
+			                REMOVEFILTERS ( 'Fact_Orders'[Ship Mode] )
+			            )
+			    )
+			RETURN COUNTROWS ( FILTER ( ActiveCustomers, [__FirstOrderDate] < PeriodStart ) )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 013d364c-018c-4609-be58-75b1c45374fc
+
+	measure 'Home HTML v2' =
+			
+			VAR _Sales = FORMAT([Total Sales], "$#,##0")
+			VAR _Profit = FORMAT([Total Profit], "$#,##0")
+			VAR _Margin = FORMAT([Profit Margin %], "0.00%")
+			VAR _Orders = FORMAT([Orders], "#,##0")
+			VAR _Customers = FORMAT([Customers], "#,##0")
+			
+			VAR _OrderLines = FORMAT(COUNTROWS(Fact_Orders), "#,##0") & " rows"
+			VAR _MinDate = FORMAT(CALCULATE(MIN(Dim_Date[Date]), Fact_Orders), "MMM dd, yyyy")
+			VAR _MaxDate = FORMAT(CALCULATE(MAX(Dim_Date[Date]), Fact_Orders), "MMM dd, yyyy")
+			VAR _DateRange = _MinDate & " – " & _MaxDate
+			VAR _Products = FORMAT(COUNTROWS(Dim_Product), "#,##0") & " SKUs"
+			VAR _CustomerMeta = FORMAT(COUNTROWS(Dim_Customer), "#,##0") & " Accounts"
+			VAR _States = FORMAT(DISTINCTCOUNT(Dim_Geography[State]), "#,##0") & " US States"
+			VAR _LastRefresh = [Last Refresh]
+			
+			VAR _CSS = "
+			<style>
+			  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+			  html, body {
+			    width: 3840px;
+			    height: 2160px;
+			    overflow: hidden;
+			    background-color: #F7F5F0;
+			    color: #0F172A;
+			    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+			    -webkit-font-smoothing: antialiased;
+			  }
+			  .canvas {
+			    position: relative;
+			    width: 3840px;
+			    height: 2160px;
+			    padding: 56px 80px;
+			    display: flex;
+			    flex-direction: column;
+			    justify-content: space-between;
+			    background: linear-gradient(125deg, #F7F5F0 0%, #F1EFE8 48%, #F7F5F0 100%);
+			    background-size: 200% 200%;
+			    animation: gradientDrift 22s ease-in-out infinite;
+			    overflow: hidden;
+			  }
+			  .bg-layer { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+			  .orb { position: absolute; border-radius: 50%; filter: blur(130px); will-change: transform; }
+			  .orb-teal {
+			    width: 1180px; height: 1180px; top: -260px; right: 240px;
+			    background: radial-gradient(circle, rgba(15, 118, 110, 0.14) 0%, rgba(15, 118, 110, 0) 72%);
+			    animation: floatOrbA 18s ease-in-out infinite alternate;
+			  }
+			  .orb-copper {
+			    width: 980px; height: 980px; bottom: -240px; left: 620px;
+			    background: radial-gradient(circle, rgba(194, 65, 12, 0.11) 0%, rgba(194, 65, 12, 0) 72%);
+			    animation: floatOrbB 24s ease-in-out infinite alternate;
+			  }
+			  .bg-chart-svg { position: absolute; top: 140px; right: 0; width: 2400px; height: 760px; opacity: 0.55; }
+			  .chart-stroke {
+			    fill: none; stroke: #0F766E; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+			    stroke-dasharray: 2800; stroke-dashoffset: 2800;
+			    animation: drawLine 4.2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+			  }
+			  .chart-area { opacity: 0; animation: fadeArea 2s ease-out 1.8s forwards; }
+			  .chart-pulse-dot {
+			    fill: #C2410C; opacity: 0; transform-origin: 2260px 190px;
+			    animation: dotAppear 0.6s ease-out 3.6s forwards, dotPulse 3s ease-in-out 4.2s infinite;
+			  }
+			  .shell { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
+			  .topbar {
+			    height: 112px; padding: 0 40px; background: rgba(255, 255, 255, 0.84);
+			    border: 1px solid rgba(100, 116, 139, 0.18); border-radius: 28px;
+			    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+			    display: flex; align-items: center; justify-content: space-between;
+			  }
+			  .brand { display: flex; align-items: center; gap: 24px; }
+			  .brand-badge {
+			    width: 64px; height: 64px; border-radius: 18px;
+			    background: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+			    display: flex; align-items: center; justify-content: center;
+			    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22);
+			  }
+			  .brand-title { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: #0F172A; }
+			  .brand-sub { font-size: 22px; font-weight: 500; color: #64748B; padding-left: 24px; border-left: 2px solid rgba(100, 116, 139, 0.25); }
+			  .nav-tabs { display: flex; align-items: center; gap: 16px; }
+			  .nav-tab { font-size: 25px; font-weight: 600; color: #475569; padding: 16px 32px; border-radius: 999px; display: flex; align-items: center; gap: 12px; }
+			  .nav-tab.active { background: rgba(15, 118, 110, 0.12); color: #0F766E; border: 1px solid rgba(15, 118, 110, 0.28); }
+			  .nav-dot { width: 12px; height: 12px; border-radius: 50%; background: #0F766E; }
+			  .hero { padding-top: 24px; display: flex; flex-direction: column; align-items: flex-start; animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+			  .eyebrow {
+			    display: inline-flex; align-items: center; gap: 14px; padding: 10px 26px; border-radius: 999px;
+			    background: rgba(15, 118, 110, 0.09); border: 1px solid rgba(15, 118, 110, 0.22);
+			    color: #0F766E; font-size: 21px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 24px;
+			  }
+			  .eyebrow-accent { width: 12px; height: 12px; border-radius: 50%; background: #C2410C; }
+			  .hero-title { font-size: 84px; font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; color: #0F172A; margin-bottom: 22px; }
+			  .hero-title span { color: #0F766E; }
+			  .hero-desc { font-size: 31px; font-weight: 400; line-height: 1.45; color: #334155; max-width: 1960px; margin-bottom: 44px; }
+			  .native-button-slot { width: 920px; height: 96px; border-radius: 48px; background: transparent; }
+			  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; }
+			  .kpi-chip {
+			    background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(100, 116, 139, 0.18); border-radius: 26px;
+			    padding: 30px 36px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+			    display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+			    animation: chipGlow 6s ease-in-out infinite;
+			  }
+			  .kpi-chip:nth-child(2) { animation-delay: 1.2s; }
+			  .kpi-chip:nth-child(3) { animation-delay: 2.4s; }
+			  .kpi-chip:nth-child(4) { animation-delay: 3.6s; }
+			  .kpi-chip:nth-child(5) { animation-delay: 4.8s; }
+			  .kpi-chip::before { content: """"; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: #0F766E; opacity: 0.85; }
+			  .kpi-chip.copper::before { background: #C2410C; }
+			  .kpi-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+			  .kpi-label { font-size: 22px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; }
+			  .pulse-dot { width: 14px; height: 14px; border-radius: 50%; background: #0F766E; animation: softPulse 2.8s ease-in-out infinite; }
+			  .kpi-chip.copper .pulse-dot { background: #C2410C; }
+			  .kpi-value { font-size: 54px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: #0F172A; font-variant-numeric: tabular-nums; }
+			  .kpi-sub { margin-top: 10px; font-size: 21px; font-weight: 500; color: #64748B; }
+			  .main-grid { display: grid; grid-template-columns: 2180px 1fr; gap: 36px; align-items: stretch; }
+			  .panel {
+			    background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(100, 116, 139, 0.18); border-radius: 32px;
+			    padding: 44px 48px; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.045);
+			    display: flex; flex-direction: column; justify-content: space-between;
+			  }
+			  .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+			  .panel-title { font-size: 36px; font-weight: 700; letter-spacing: -0.015em; color: #0F172A; }
+			  .schema-badge { padding: 10px 24px; border-radius: 999px; background: rgba(15, 118, 110, 0.1); border: 1px solid rgba(15, 118, 110, 0.25); color: #0F766E; font-size: 22px; font-weight: 700; }
+			  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 30px; }
+			  .meta-item { background: #F7F5F0; border: 1px solid rgba(100, 116, 139, 0.16); border-radius: 20px; padding: 24px 26px; }
+			  .meta-key { font-size: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; margin-bottom: 10px; }
+			  .meta-val { font-size: 27px; font-weight: 700; color: #0F172A; line-height: 1.25; font-variant-numeric: tabular-nums; }
+			  .meta-val.teal { color: #0F766E; }
+			  .meta-val.copper { color: #C2410C; }
+			  .author-strip {
+			    display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; border-radius: 18px;
+			    background: rgba(15, 118, 110, 0.06); border: 1px solid rgba(15, 118, 110, 0.18);
+			    margin-bottom: 30px; font-size: 23px; color: #334155;
+			  }
+			  .author-strip strong { color: #0F172A; font-weight: 700; }
+			  .howto-title { font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; margin-bottom: 18px; }
+			  .howto-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+			  .step-box { background: #FFFFFF; border: 1px solid rgba(100, 116, 139, 0.18); border-radius: 20px; padding: 24px 26px; display: flex; flex-direction: column; gap: 10px; }
+			  .step-num { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #0F766E; color: #FFFFFF; font-size: 22px; font-weight: 800; }
+			  .step-box:nth-child(2) .step-num { background: #C2410C; }
+			  .step-heading { font-size: 25px; font-weight: 700; color: #0F172A; }
+			  .step-text { font-size: 22px; line-height: 1.4; color: #475569; }
+			  .pages-column { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+			  .page-card {
+			    flex: 1; background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(100, 116, 139, 0.2); border-radius: 28px;
+			    padding: 32px 38px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04); display: flex; align-items: center; gap: 28px;
+			    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+			    cursor: default;
+			  }
+			  .page-card:hover { transform: translateY(-7px); box-shadow: 0 22px 44px rgba(15, 118, 110, 0.13); border-color: rgba(15, 118, 110, 0.48); }
+			  .page-card.copper-card:hover { box-shadow: 0 22px 44px rgba(194, 65, 12, 0.13); border-color: rgba(194, 65, 12, 0.48); }
+			  .page-card.current-card { background: linear-gradient(135deg, rgba(15, 118, 110, 0.08) 0%, rgba(255, 255, 255, 0.95) 100%); border-color: rgba(15, 118, 110, 0.32); }
+			  .card-icon { width: 84px; height: 84px; min-width: 84px; border-radius: 22px; background: rgba(15, 118, 110, 0.11); display: flex; align-items: center; justify-content: center; }
+			  .copper-card .card-icon { background: rgba(194, 65, 12, 0.11); }
+			  .card-body { flex: 1; }
+			  .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+			  .card-title { font-size: 32px; font-weight: 700; color: #0F172A; }
+			  .card-pill { font-size: 20px; font-weight: 700; padding: 7px 20px; border-radius: 999px; background: rgba(15, 118, 110, 0.12); color: #0F766E; }
+			  .copper-card .card-pill { background: rgba(194, 65, 12, 0.12); color: #C2410C; }
+			  .card-desc { font-size: 24px; line-height: 1.4; color: #475569; }
+			  .footer {
+			    height: 104px; padding: 0 40px; background: rgba(255, 255, 255, 0.78);
+			    border: 1px solid rgba(100, 116, 139, 0.18); border-radius: 24px;
+			    display: flex; align-items: center; justify-content: space-between; font-size: 22px; color: #475569;
+			  }
+			  .legend { display: flex; align-items: center; gap: 36px; }
+			  .legend-item { display: flex; align-items: center; gap: 12px; font-weight: 600; color: #334155; }
+			  .swatch { width: 18px; height: 18px; border-radius: 6px; }
+			  .swatch.teal { background: #0F766E; }
+			  .swatch.copper { background: #C2410C; }
+			  .swatch.slate { background: #64748B; }
+			  @keyframes gradientDrift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+			  @keyframes floatOrbA { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(-140px, 90px, 0) scale(1.1); } }
+			  @keyframes floatOrbB { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(130px, -80px, 0) scale(1.08); } }
+			  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+			  @keyframes fadeArea { to { opacity: 1; } }
+			  @keyframes dotAppear { to { opacity: 1; } }
+			  @keyframes dotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.65; } }
+			  @keyframes fadeUp { from { opacity: 0; transform: translate3d(0, 28px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+			  @keyframes softPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.32); opacity: 0.55; } }
+			  @keyframes chipGlow { 0%, 100% { box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04); } 50% { box-shadow: 0 14px 34px rgba(15, 118, 110, 0.11); } }
+			</style>"
+			
+			VAR _TopAndHero = "
+			<main class=""canvas"" role=""main"" aria-label=""Superstore Insights Dashboard Home Landing Screen"">
+			  <div class=""bg-layer"" aria-hidden=""true"">
+			    <div class=""orb orb-teal""></div>
+			    <div class=""orb orb-copper""></div>
+			    <svg class=""bg-chart-svg"" viewBox=""0 0 2400 760"" role=""img"" aria-label=""Decorative rising revenue trendline"">
+			      <defs>
+			        <linearGradient id=""areaGrad"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""#0F766E"" stop-opacity=""0.14"" />
+			          <stop offset=""100%"" stop-color=""#0F766E"" stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <path class=""chart-area"" d=""M 80 640 L 420 580 L 760 610 L 1120 470 L 1480 495 L 1840 310 L 2260 190 L 2260 740 L 80 740 Z"" fill=""url(#areaGrad)"" />
+			      <path class=""chart-stroke"" d=""M 80 640 L 420 580 L 760 610 L 1120 470 L 1480 495 L 1840 310 L 2260 190"" />
+			      <circle class=""chart-pulse-dot"" cx=""2260"" cy=""190"" r=""14"" />
+			    </svg>
+			  </div>
+			  <div class=""shell"">
+			    <header class=""topbar"">
+			      <div class=""brand"">
+			        <div class=""brand-badge"">
+			          <svg width=""36"" height=""36"" viewBox=""0 0 36 36"" fill=""none"" role=""img"" aria-label=""Superstore Insights Logo"">
+			            <rect x=""4"" y=""18"" width=""6"" height=""14"" rx=""3"" fill=""#FFFFFF"" />
+			            <rect x=""15"" y=""11"" width=""6"" height=""21"" rx=""3"" fill=""#FFFFFF"" fill-opacity=""0.85"" />
+			            <rect x=""26"" y=""4"" width=""6"" height=""28"" rx=""3"" fill=""#FDBA74"" />
+			          </svg>
+			        </div>
+			        <span class=""brand-title"">Superstore Insights</span>
+			        <span class=""brand-sub"">Executive Commercial Analytics</span>
+			      </div>
+			      <nav class=""nav-tabs"" aria-label=""Report Pages"">
+			        <span class=""nav-tab active""><span class=""nav-dot""></span>Home</span>
+			        <span class=""nav-tab"">Executive Overview</span>
+			        <span class=""nav-tab"">Profit Drivers</span>
+			      </nav>
+			    </header>
+			    <section class=""hero"">
+			      <div class=""eyebrow""><span class=""eyebrow-accent""></span>Retail Performance &amp; Margin Workspace</div>
+			      <h1 class=""hero-title"">Welcome back to <span>Superstore Insights</span></h1>
+			      <p class=""hero-desc"">Explore multi-year sales momentum, order fulfillment speed, and category profitability across US retail segments in one interactive workspace.</p>
+			      <div class=""native-button-slot"" aria-hidden=""true""></div>
+			    </section>"
+			
+			VAR _KPISection = "
+			    <section class=""kpi-row"" aria-label=""Headline Performance Metrics"">
+			      <article class=""kpi-chip"">
+			        <div class=""kpi-header""><span class=""kpi-label"">Total Sales</span><span class=""pulse-dot""></span></div>
+			        <div class=""kpi-value"">" & _Sales & "</div>
+			        <div class=""kpi-sub"">Gross recognized revenue</div>
+			      </article>
+			      <article class=""kpi-chip"">
+			        <div class=""kpi-header""><span class=""kpi-label"">Total Profit</span><span class=""pulse-dot""></span></div>
+			        <div class=""kpi-value"">" & _Profit & "</div>
+			        <div class=""kpi-sub"">Net operating margin dollars</div>
+			      </article>
+			      <article class=""kpi-chip copper"">
+			        <div class=""kpi-header""><span class=""kpi-label"">Profit Margin %</span><span class=""pulse-dot""></span></div>
+			        <div class=""kpi-value"">" & _Margin & "</div>
+			        <div class=""kpi-sub"">Portfolio net margin ratio</div>
+			      </article>
+			      <article class=""kpi-chip"">
+			        <div class=""kpi-header""><span class=""kpi-label"">Orders</span><span class=""pulse-dot""></span></div>
+			        <div class=""kpi-value"">" & _Orders & "</div>
+			        <div class=""kpi-sub"">Distinct customer transactions</div>
+			      </article>
+			      <article class=""kpi-chip copper"">
+			        <div class=""kpi-header""><span class=""kpi-label"">Customers</span><span class=""pulse-dot""></span></div>
+			        <div class=""kpi-value"">" & _Customers & "</div>
+			        <div class=""kpi-sub"">Active B2C &amp; corporate accounts</div>
+			      </article>
+			    </section>"
+			
+			VAR _MainAndFooter = "
+			    <section class=""main-grid"">
+			      <div class=""panel"">
+			        <div>
+			          <div class=""panel-header"">
+			            <h2 class=""panel-title"">About this dashboard</h2>
+			            <span class=""schema-badge"">Star Schema · 1 Fact &amp; 4 Dims</span>
+			          </div>
+			          <div class=""meta-grid"">
+			            <div class=""meta-item""><div class=""meta-key"">Dataset Name</div><div class=""meta-val"">Sample Superstore</div></div>
+			            <div class=""meta-item""><div class=""meta-key"">Order Lines</div><div class=""meta-val teal"">" & _OrderLines & "</div></div>
+			            <div class=""meta-item""><div class=""meta-key"">Date Range Covered</div><div class=""meta-val"">" & _DateRange & "</div></div>
+			            <div class=""meta-item""><div class=""meta-key"">Last Data Refresh</div><div class=""meta-val copper"">" & _LastRefresh & "</div></div>
+			            <div class=""meta-item""><div class=""meta-key"">Products</div><div class=""meta-val"">" & _Products & "</div></div>
+			            <div class=""meta-item""><div class=""meta-key"">Customers</div><div class=""meta-val"">" & _CustomerMeta & "</div></div>
+			            <div class=""meta-item""><div class=""meta-key"">States Covered</div><div class=""meta-val"">" & _States & "</div></div>
+			            <div class=""meta-item""><div class=""meta-key"">Data Model Type</div><div class=""meta-val"">Star Schema (OLAP)</div></div>
+			          </div>
+			          <div class=""author-strip"">
+			            <span><strong>Release v2.0</strong> · Enterprise Light Canvas (3840 × 2160)</span>
+			            <span><strong>Built by Sohila Abbas</strong></span>
+			          </div>
+			        </div>
+			        <div>
+			          <div class=""howto-title"">How to use this report</div>
+			          <div class=""howto-grid"">
+			            <div class=""step-box""><span class=""step-num"">01</span><div class=""step-heading"">Pick a year</div><div class=""step-text"">Select a fiscal year in the header slicer to isolate annual revenue and YoY shifts.</div></div>
+			            <div class=""step-box""><span class=""step-num"">02</span><div class=""step-heading"">Open the filters drawer</div><div class=""step-text"">Expand the side filter pane to slice by region, customer segment, or ship mode.</div></div>
+			            <div class=""step-box""><span class=""step-num"">03</span><div class=""step-heading"">Click a chart to cross-filter</div><div class=""step-text"">Select any bar, state, or category row to dynamically filter all visuals on the page.</div></div>
+			          </div>
+			        </div>
+			      </div>
+			      <div class=""pages-column"" aria-label=""Report Page Directory"">
+			        <article class=""page-card current-card"">
+			          <div class=""card-icon"">
+			            <svg width=""42"" height=""42"" viewBox=""0 0 24 24"" fill=""none"" stroke=""#0F766E"" stroke-width=""2.2"" stroke-linecap=""round"" stroke-linejoin=""round"" role=""img"" aria-label=""Home Icon"">
+			              <path d=""M3 10.5L12 3l9 7.5"" /><path d=""M5 9.5V20h14V9.5"" /><path d=""M9 20v-6h6v6"" />
+			            </svg>
+			          </div>
+			          <div class=""card-body"">
+			            <div class=""card-top""><h3 class=""card-title"">01 · Home</h3><span class=""card-pill"">Current Page</span></div>
+			            <p class=""card-desc"">Executive launchpad with live headline KPIs, dataset lineage metadata, and navigation guide.</p>
+			          </div>
+			        </article>
+			        <article class=""page-card"">
+			          <div class=""card-icon"">
+			            <svg width=""42"" height=""42"" viewBox=""0 0 24 24"" fill=""none"" stroke=""#0F766E"" stroke-width=""2.2"" stroke-linecap=""round"" stroke-linejoin=""round"" role=""img"" aria-label=""Executive Overview Chart Icon"">
+			              <path d=""M3 3v18h18"" /><path d=""M7 15l4-4 4 3 5-7"" />
+			            </svg>
+			          </div>
+			          <div class=""card-body"">
+			            <div class=""card-top""><h3 class=""card-title"">02 · Executive Overview</h3><span class=""card-pill"">Page 2</span></div>
+			            <p class=""card-desc"">Track total sales, YoY growth trajectory, regional demand, and customer segment trends.</p>
+			          </div>
+			        </article>
+			        <article class=""page-card copper-card"">
+			          <div class=""card-icon"">
+			            <svg width=""42"" height=""42"" viewBox=""0 0 24 24"" fill=""none"" stroke=""#C2410C"" stroke-width=""2.2"" stroke-linecap=""round"" stroke-linejoin=""round"" role=""img"" aria-label=""Profit Drivers Margin Icon"">
+			              <circle cx=""12"" cy=""12"" r=""9"" /><path d=""M12 7v10"" /><path d=""M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"" />
+			            </svg>
+			          </div>
+			          <div class=""card-body"">
+			            <div class=""card-top""><h3 class=""card-title"">03 · Profit Drivers</h3><span class=""card-pill"">Page 3</span></div>
+			            <p class=""card-desc"">Diagnose sub-category margins, discount erosion, and average days to ship bottlenecks.</p>
+			          </div>
+			        </article>
+			      </div>
+			    </section>
+			    <footer class=""footer"">
+			      <div><strong>Data Source:</strong> Sample Superstore Retail Dataset (<code>Fact_Orders</code>, <code>Dim_Product</code>, <code>Dim_Customer</code>, <code>Dim_Geography</code>, <code>Dim_Date</code>)</div>
+			      <div class=""legend"" aria-label=""Color Meaning Legend"">
+			        <span class=""legend-item""><span class=""swatch teal""></span>Primary Teal: Revenue, Core KPIs &amp; Active State</span>
+			        <span class=""legend-item""><span class=""swatch copper""></span>Copper Accent: Margin Alerts &amp; Profit Drivers</span>
+			        <span class=""legend-item""><span class=""swatch slate""></span>Slate: Metadata &amp; Structural Context</span>
+			      </div>
+			    </footer>
+			  </div>
+			</main>"
+			
+			RETURN
+			_CSS & _TopAndHero & _KPISection & _MainAndFooter
+		displayFolder: HTML Visuals
+		lineageTag: 9a859386-e9c3-4e2f-8e0b-c4326db90733
+
+	measure 'Overview Headline' =
+			
+			VAR _Yoy = [Sales YoY %]
+			RETURN
+			"Sales " & IF ( _Yoy >= 0, "grew ", "fell " ) & FORMAT ( ABS ( _Yoy ), "0.0%" )
+			    & " year over year to " & FORMAT ( [Total Sales], "$#,0" )
+			    & " at a " & FORMAT ( [Profit Margin %], "0.0%" ) & " margin"
+		displayFolder: HTML Visuals
+		lineageTag: e62e73c1-c1ab-485c-abd7-e5e752830464
+
+	measure 'Drivers Headline' =
+			
+			VAR _Subs = ADDCOLUMNS ( VALUES ( 'Dim_Product'[Sub-Category] ), "__Profit", [Total Profit] )
+			VAR _Neg  = FILTER ( _Subs, [__Profit] < 0 )
+			RETURN
+			IF ( COUNTROWS ( _Neg ) = 0,
+			    "No sub-category is loss-making in this selection",
+			    COUNTROWS ( _Neg ) & " of " & COUNTROWS ( _Subs ) & " sub-categories lose money, costing "
+			        & FORMAT ( -SUMX ( _Neg, [__Profit] ), "$#,0" ) )
+		displayFolder: HTML Visuals
+		lineageTag: d45a76bf-e3e7-4d10-b7fa-67f84d129582
+
+	measure 'Last Refresh' = SELECTEDVALUE(Last_Refresh[LastRefresh], "Not refreshed")
+		displayFolder: Metadata
+		lineageTag: 2e437d87-b6cd-4788-a16e-9a3dcf522f36
+
+	measure 'HTML Base CSS' =
+			
+			"
+			<style>
+			  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+			  html, body {
+			    width: 100vw;
+			    height: 100vh;
+			    padding: 2px;
+			    overflow: hidden;
+			    background: transparent !important;
+			    color: #0F172A;
+			    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+			    -webkit-font-smoothing: antialiased;
+			  }
+			  .card-shell {
+			    width: calc(100vw - 4px);
+			    height: calc(100vh - 4px);
+			    background: rgba(255, 255, 255, 0.94);
+			    border: 1px solid rgba(100, 116, 139, 0.18);
+			    border-radius: 24px;
+			    padding: 26px 32px;
+			    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+			    display: flex;
+			    flex-direction: column;
+			    justify-content: space-between;
+			    position: relative;
+			    overflow: hidden;
+			    animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+			    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+			                box-shadow 0.25s ease,
+			                border-color 0.25s ease;
+			  }
+			  .card-shell:hover {
+			    transform: translateY(-4px);
+			    box-shadow: 0 16px 34px rgba(15, 118, 110, 0.11);
+			    border-color: rgba(15, 118, 110, 0.40);
+			  }
+			  .card-shell.copper-accent:hover {
+			    box-shadow: 0 16px 34px rgba(194, 65, 12, 0.11);
+			    border-color: rgba(194, 65, 12, 0.40);
+			  }
+			  .card-eyebrow {
+			    font-size: 18px;
+			    font-weight: 700;
+			    letter-spacing: 0.07em;
+			    text-transform: uppercase;
+			    color: #64748B;
+			  }
+			  .card-title {
+			    font-size: 27px;
+			    font-weight: 700;
+			    letter-spacing: -0.015em;
+			    color: #0F172A;
+			  }
+			  .kpi-val {
+			    font-size: 50px;
+			    font-weight: 800;
+			    line-height: 1.08;
+			    letter-spacing: -0.02em;
+			    color: #0F172A;
+			    font-variant-numeric: tabular-nums;
+			  }
+			  .badge {
+			    display: inline-flex;
+			    align-items: center;
+			    gap: 6px;
+			    padding: 6px 14px;
+			    border-radius: 999px;
+			    font-size: 18px;
+			    font-weight: 700;
+			    font-variant-numeric: tabular-nums;
+			  }
+			  .badge-pos { background: rgba(15, 118, 110, 0.12); color: #0F766E; }
+			  .badge-neg { background: rgba(194, 65, 12, 0.12); color: #C2410C; }
+			  .badge-neu { background: rgba(100, 116, 139, 0.12); color: #475569; }
+			  .bar-track {
+			    width: 100%;
+			    height: 12px;
+			    border-radius: 999px;
+			    background: #F1EFE8;
+			    overflow: hidden;
+			  }
+			  .bar-fill-teal {
+			    height: 100%;
+			    border-radius: 999px;
+			    background: linear-gradient(90deg, #0F766E 0%, #14B8A6 100%);
+			  }
+			  .bar-fill-copper {
+			    height: 100%;
+			    border-radius: 999px;
+			    background: linear-gradient(90deg, #C2410C 0%, #EA580C 100%);
+			  }
+			  @keyframes cardEnter {
+			    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+			    to { opacity: 1; transform: translate3d(0, 0, 0); }
+			  }
+			</style>"
+		displayFolder: HTML Visuals
+		lineageTag: 800672b7-53e7-4619-8c4c-5ed6892835aa
+
+	measure 'HTML Filter Chip' =
+			
+			VAR _YearAll = CALCULATE(DISTINCTCOUNT('Dim_Date'[Year]), ALL('Dim_Date'[Year]))
+			VAR _YearVis = DISTINCTCOUNT('Dim_Date'[Year])
+			VAR _YearActive = _YearVis > 0 && _YearVis < _YearAll
+			VAR _YearTxt = IF(_YearActive, CONCATENATEX(VALUES('Dim_Date'[Year]), 'Dim_Date'[Year], ", ", 'Dim_Date'[Year], ASC), "All years")
+			
+			VAR _RegAll = CALCULATE(DISTINCTCOUNT('Dim_Geography'[Region]), ALL('Dim_Geography'[Region]))
+			VAR _RegVis = DISTINCTCOUNT('Dim_Geography'[Region])
+			VAR _RegActive = _RegVis > 0 && _RegVis < _RegAll
+			VAR _RegTxt = IF(_RegActive, CONCATENATEX(VALUES('Dim_Geography'[Region]), 'Dim_Geography'[Region], ", ", 'Dim_Geography'[Region], ASC), "All regions")
+			
+			VAR _SegAll = CALCULATE(DISTINCTCOUNT('Dim_Customer'[Segment]), ALL('Dim_Customer'[Segment]))
+			VAR _SegVis = DISTINCTCOUNT('Dim_Customer'[Segment])
+			VAR _SegActive = _SegVis > 0 && _SegVis < _SegAll
+			VAR _SegTxt = IF(_SegActive, CONCATENATEX(VALUES('Dim_Customer'[Segment]), 'Dim_Customer'[Segment], ", ", 'Dim_Customer'[Segment], ASC), "All segments")
+			
+			VAR _CatAll = CALCULATE(DISTINCTCOUNT('Dim_Product'[Category]), ALL('Dim_Product'[Category]))
+			VAR _CatVis = DISTINCTCOUNT('Dim_Product'[Category])
+			VAR _CatActive = _CatVis > 0 && _CatVis < _CatAll
+			VAR _CatTxt = IF(_CatActive, CONCATENATEX(VALUES('Dim_Product'[Category]), 'Dim_Product'[Category], ", ", 'Dim_Product'[Category], ASC), "All categories")
+			
+			VAR _IsFiltered = _YearActive || _RegActive || _SegActive || _CatActive
+			VAR _Bg = IF(_IsFiltered, "rgba(15,118,110,0.10)", "#F1EFE8")
+			VAR _Border = IF(_IsFiltered, "rgba(15,118,110,0.28)", "rgba(100,116,139,0.22)")
+			VAR _Color = IF(_IsFiltered, "#0F766E", "#334155")
+			VAR _Dot = IF(_IsFiltered, "#0F766E", "#64748B")
+			
+			RETURN
+			"<span style=""display:inline-flex;align-items:center;gap:14px;padding:15px 30px;border-radius:999px;background:" & _Bg & ";border:1px solid " & _Border & ";color:" & _Color & ";font-family:'Segoe UI',sans-serif;font-size:24px;font-weight:600;white-space:nowrap;"">" &
+			  "<span style=""width:12px;height:12px;border-radius:50%;background:" & _Dot & ";""></span>" &
+			  "Showing: " & _YearTxt & " &middot; " & _RegTxt & " &middot; " & _SegTxt & " &middot; " & _CatTxt &
+			"</span>"
+		displayFolder: HTML Visuals
+		lineageTag: 055ad243-b3fe-46bc-bb7c-bcec190de85c
+
+	measure 'HTML Top Bar Overview' =
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""flex-direction:row;align-items:center;padding:0 40px;border-radius:24px;"">
+			  <div style=""display:flex;align-items:center;gap:24px;"">
+			    <div style=""width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#0F766E 0%,#115E59 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,118,110,0.22);"">
+			      <svg width=""34"" height=""34"" viewBox=""0 0 36 36"" fill=""none"" role=""img"" aria-label=""Superstore Insights Logo"">
+			        <rect x=""4"" y=""18"" width=""6"" height=""14"" rx=""3"" fill=""#FFFFFF"" />
+			        <rect x=""15"" y=""11"" width=""6"" height=""21"" rx=""3"" fill=""#FFFFFF"" fill-opacity=""0.85"" />
+			        <rect x=""26"" y=""4"" width=""6"" height=""28"" rx=""3"" fill=""#FDBA74"" />
+			      </svg>
+			    </div>
+			    <div style=""display:flex;flex-direction:column;gap:4px;"">
+			      <div style=""font-size:21px;font-weight:600;color:#64748B;letter-spacing:0.01em;"">
+			        Superstore Insights &nbsp;/&nbsp; <span style=""color:#0F766E;font-weight:700;"">Executive Overview</span>
+			      </div>
+			      <div style=""font-size:38px;font-weight:800;letter-spacing:-0.02em;color:#0F172A;line-height:1.1;"">Executive Overview</div>
+			    </div>
+			  </div>
+			  <div style=""display:flex;align-items:center;gap:20px;"">" & [HTML Filter Chip] & "</div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: 00bef23e-2827-4423-8c2b-668522ae0293
+
+	measure 'HTML Top Bar Drivers' =
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""flex-direction:row;align-items:center;padding:0 36px;border-radius:24px;"">
+			  <div style=""display:flex;align-items:center;gap:22px;"">
+			    <div style=""width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0F766E 0%,#115E59 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(15,118,110,0.22);"">
+			      <svg width=""30"" height=""30"" viewBox=""0 0 36 36"" fill=""none"" role=""img"" aria-label=""Superstore Insights Logo"">
+			        <rect x=""4"" y=""18"" width=""6"" height=""14"" rx=""3"" fill=""#FFFFFF"" />
+			        <rect x=""15"" y=""11"" width=""6"" height=""21"" rx=""3"" fill=""#FFFFFF"" fill-opacity=""0.85"" />
+			        <rect x=""26"" y=""4"" width=""6"" height=""28"" rx=""3"" fill=""#FDBA74"" />
+			      </svg>
+			    </div>
+			    <div>
+			      <div style=""font-size:18px;font-weight:600;color:#64748B;letter-spacing:0.02em;"">
+			        Superstore Insights &nbsp;/&nbsp; <span style=""color:#C2410C;font-weight:700;"">Profit Drivers</span>
+			      </div>
+			      <div style=""font-size:34px;font-weight:800;letter-spacing:-0.02em;color:#0F172A;line-height:1.1;"">Profit Drivers</div>
+			    </div>
+			  </div>
+			  <div style=""display:flex;align-items:center;gap:18px;"">" & [HTML Filter Chip] & "</div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: 4e92bbe4-272d-48ee-b7bc-f1825cf15d76
+
+	measure 'HTML Sidebar Rail' =
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:28px 24px;justify-content:flex-start;"">
+			  <div class=""card-eyebrow"" style=""margin-bottom:262px;"">Navigation</div>
+			  <div style=""height:1px;background:rgba(100,116,139,0.18);margin-bottom:24px;""></div>
+			  <div class=""card-eyebrow"" style=""margin-bottom:186px;"">Controls</div>
+			  <div style=""height:1px;background:rgba(100,116,139,0.18);margin-bottom:24px;""></div>
+			  <div style=""margin-top:auto;display:flex;flex-direction:column;gap:16px;"">
+			    <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.15);border-radius:16px;padding:20px;"">
+			      <div style=""font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#64748B;margin-bottom:8px;"">Model Grain</div>
+			      <div style=""font-size:21px;font-weight:700;color:#0F172A;margin-bottom:6px;"">9,994 Order Lines</div>
+			      <div style=""font-size:18px;color:#64748B;line-height:1.4;"">Star schema synced across Executive Overview &amp; Profit Drivers.</div>
+			    </div>
+			    <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.15);border-radius:16px;padding:20px;"">
+			      <div style=""font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#64748B;margin-bottom:8px;"">Last Data Refresh</div>
+			      <div style=""font-size:20px;font-weight:700;color:#0F766E;margin-bottom:6px;"">" & [Last Refresh] & "</div>
+			      <div style=""font-size:18px;color:#64748B;"">Sample Superstore &middot; v2.0</div>
+			    </div>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: c79a425e-8103-46fe-8ed6-aa2b76dc3791
+
+	measure 'HTML KPI Sales' =
+			
+			VAR _Val = FORMAT([Total Sales], "$#,0")
+			VAR _YoY = [Sales YoY %]
+			VAR _BadgeClass = IF(ISBLANK(_YoY), "badge-neu", IF(_YoY >= 0, "badge-pos", "badge-neg"))
+			VAR _BadgeTxt = IF(ISBLANK(_YoY), "&mdash; vs PY", IF(_YoY >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(_YoY), "0.0%") & " YoY")
+			
+			VAR _Pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__V", [Total Sales]
+			        ),
+			        NOT ISBLANK([__V])
+			    )
+			VAR _Ranked = ADDCOLUMNS(_Pts, "__Idx", RANKX(_Pts, 'Dim_Date'[Year-Month Sort], , ASC, DENSE) - 1)
+			VAR _Cnt = COUNTROWS(_Ranked)
+			VAR _MinV = MINX(_Ranked, [__V])
+			VAR _MaxV = MAXX(_Ranked, [__V])
+			VAR _Span = IF(_MaxV = _MinV, 1, _MaxV - _MinV)
+			VAR _W = 240
+			VAR _H = 68
+			VAR _Coords =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _X = ROUND(IF(_Cnt <= 1, _W / 2, DIVIDE([__Idx], _Cnt - 1) * _W), 1)
+			        VAR _Y = ROUND(_H - 8 - DIVIDE([__V] - _MinV, _Span) * (_H - 16), 1)
+			        RETURN _X & "," & _Y,
+			        " ",
+			        'Dim_Date'[Year-Month Sort], ASC
+			    )
+			VAR _LastX = ROUND(IF(_Cnt <= 1, _W / 2, _W), 1)
+			VAR _LastVal = MAXX(TOPN(1, _Ranked, 'Dim_Date'[Year-Month Sort], DESC), [__V])
+			VAR _LastY = ROUND(_H - 8 - DIVIDE(_LastVal - _MinV, _Span) * (_H - 16), 1)
+			VAR _AreaPts = IF(_Cnt > 1, "0," & _H & " " & _Coords & " " & _W & "," & _H, "")
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:26px 32px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <span class=""card-eyebrow"">Total Sales</span>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""display:flex;align-items:flex-end;justify-content:space-between;gap:16px;"">
+			    <div>
+			      <div class=""kpi-val"">" & _Val & "</div>
+			      <div style=""font-size:19px;color:#64748B;margin-top:6px;"">Gross recognized revenue</div>
+			    </div>
+			    <svg width=""240"" height=""68"" viewBox=""0 0 240 68"" role=""img"" aria-label=""Monthly sales trend sparkline"">
+			      <defs>
+			        <linearGradient id=""spkSales"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""#0F766E"" stop-opacity=""0.22"" />
+			          <stop offset=""100%"" stop-color=""#0F766E"" stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <polygon points=""" & _AreaPts & """ fill=""url(#spkSales)"" />
+			      <polyline points=""" & _Coords & """ fill=""none"" stroke=""#0F766E"" stroke-width=""3.5"" stroke-linecap=""round"" stroke-linejoin=""round"" />
+			      <circle cx=""" & _LastX & """ cy=""" & _LastY & """ r=""5"" fill=""#0F766E"" />
+			    </svg>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: 46f4de2b-f8d9-45bb-ac28-da2538ee4193
+
+	measure 'HTML KPI Profit' =
+			
+			VAR _Val = FORMAT([Total Profit], "$#,0")
+			VAR _YoY = [Profit YoY %]
+			VAR _BadgeClass = IF(ISBLANK(_YoY), "badge-neu", IF(_YoY >= 0, "badge-pos", "badge-neg"))
+			VAR _BadgeTxt = IF(ISBLANK(_YoY), "&mdash; vs PY", IF(_YoY >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(_YoY), "0.0%") & " YoY")
+			
+			VAR _Pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__V", [Total Profit]
+			        ),
+			        NOT ISBLANK([__V])
+			    )
+			VAR _Ranked = ADDCOLUMNS(_Pts, "__Idx", RANKX(_Pts, 'Dim_Date'[Year-Month Sort], , ASC, DENSE) - 1)
+			VAR _Cnt = COUNTROWS(_Ranked)
+			VAR _MinV = MINX(_Ranked, [__V])
+			VAR _MaxV = MAXX(_Ranked, [__V])
+			VAR _Span = IF(_MaxV = _MinV, 1, _MaxV - _MinV)
+			VAR _W = 240
+			VAR _H = 68
+			VAR _Coords =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _X = ROUND(IF(_Cnt <= 1, _W / 2, DIVIDE([__Idx], _Cnt - 1) * _W), 1)
+			        VAR _Y = ROUND(_H - 8 - DIVIDE([__V] - _MinV, _Span) * (_H - 16), 1)
+			        RETURN _X & "," & _Y,
+			        " ",
+			        'Dim_Date'[Year-Month Sort], ASC
+			    )
+			VAR _LastX = ROUND(IF(_Cnt <= 1, _W / 2, _W), 1)
+			VAR _LastVal = MAXX(TOPN(1, _Ranked, 'Dim_Date'[Year-Month Sort], DESC), [__V])
+			VAR _LastY = ROUND(_H - 8 - DIVIDE(_LastVal - _MinV, _Span) * (_H - 16), 1)
+			VAR _AreaPts = IF(_Cnt > 1, "0," & _H & " " & _Coords & " " & _W & "," & _H, "")
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:26px 32px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <span class=""card-eyebrow"">Total Profit</span>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""display:flex;align-items:flex-end;justify-content:space-between;gap:16px;"">
+			    <div>
+			      <div class=""kpi-val"">" & _Val & "</div>
+			      <div style=""font-size:19px;color:#64748B;margin-top:6px;"">Net operating profit</div>
+			    </div>
+			    <svg width=""240"" height=""68"" viewBox=""0 0 240 68"" role=""img"" aria-label=""Monthly profit trend sparkline"">
+			      <defs>
+			        <linearGradient id=""spkProfit"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""#0F766E"" stop-opacity=""0.22"" />
+			          <stop offset=""100%"" stop-color=""#0F766E"" stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <polygon points=""" & _AreaPts & """ fill=""url(#spkProfit)"" />
+			      <polyline points=""" & _Coords & """ fill=""none"" stroke=""#0F766E"" stroke-width=""3.5"" stroke-linecap=""round"" stroke-linejoin=""round"" />
+			      <circle cx=""" & _LastX & """ cy=""" & _LastY & """ r=""5"" fill=""#0F766E"" />
+			    </svg>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: c65a83ab-bef5-4193-a5c0-3d29439fdeba
+
+	measure 'HTML KPI Margin' =
+			
+			VAR _Val = FORMAT([Profit Margin %], "0.0%")
+			VAR _YoY = [Margin YoY %]
+			VAR _BadgeClass = IF(ISBLANK(_YoY), "badge-neu", IF(_YoY >= 0, "badge-pos", "badge-neg"))
+			VAR _BadgeTxt = IF(ISBLANK(_YoY), "&mdash; vs PY", IF(_YoY >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(_YoY), "0.0%") & " YoY")
+			VAR _Stroke = IF([Profit Margin %] >= 0.10, "#0F766E", "#C2410C")
+			
+			VAR _Pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__V", [Profit Margin %]
+			        ),
+			        NOT ISBLANK([__V])
+			    )
+			VAR _Ranked = ADDCOLUMNS(_Pts, "__Idx", RANKX(_Pts, 'Dim_Date'[Year-Month Sort], , ASC, DENSE) - 1)
+			VAR _Cnt = COUNTROWS(_Ranked)
+			VAR _MinV = MINX(_Ranked, [__V])
+			VAR _MaxV = MAXX(_Ranked, [__V])
+			VAR _Span = IF(_MaxV = _MinV, 1, _MaxV - _MinV)
+			VAR _W = 240
+			VAR _H = 68
+			VAR _Coords =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _X = ROUND(IF(_Cnt <= 1, _W / 2, DIVIDE([__Idx], _Cnt - 1) * _W), 1)
+			        VAR _Y = ROUND(_H - 8 - DIVIDE([__V] - _MinV, _Span) * (_H - 16), 1)
+			        RETURN _X & "," & _Y,
+			        " ",
+			        'Dim_Date'[Year-Month Sort], ASC
+			    )
+			VAR _LastX = ROUND(IF(_Cnt <= 1, _W / 2, _W), 1)
+			VAR _LastVal = MAXX(TOPN(1, _Ranked, 'Dim_Date'[Year-Month Sort], DESC), [__V])
+			VAR _LastY = ROUND(_H - 8 - DIVIDE(_LastVal - _MinV, _Span) * (_H - 16), 1)
+			VAR _AreaPts = IF(_Cnt > 1, "0," & _H & " " & _Coords & " " & _W & "," & _H, "")
+			
+			VAR _Body = "
+			<div class=""card-shell copper-accent"" style=""padding:26px 32px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <span class=""card-eyebrow"">Profit Margin %</span>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""display:flex;align-items:flex-end;justify-content:space-between;gap:16px;"">
+			    <div>
+			      <div class=""kpi-val"">" & _Val & "</div>
+			      <div style=""font-size:19px;color:#64748B;margin-top:6px;"">Operating margin ratio</div>
+			    </div>
+			    <svg width=""240"" height=""68"" viewBox=""0 0 240 68"" role=""img"" aria-label=""Monthly profit margin sparkline"">
+			      <defs>
+			        <linearGradient id=""spkMargin"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""" & _Stroke & """ stop-opacity=""0.22"" />
+			          <stop offset=""100%"" stop-color=""" & _Stroke & """ stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <polygon points=""" & _AreaPts & """ fill=""url(#spkMargin)"" />
+			      <polyline points=""" & _Coords & """ fill=""none"" stroke=""" & _Stroke & """ stroke-width=""3.5"" stroke-linecap=""round"" stroke-linejoin=""round"" />
+			      <circle cx=""" & _LastX & """ cy=""" & _LastY & """ r=""5"" fill=""" & _Stroke & """ />
+			    </svg>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: d9d3ffea-5e9a-48e1-8d37-4cb60d04f214
+
+	measure 'HTML KPI Orders' =
+			
+			VAR _Val = FORMAT([Orders], "#,0")
+			VAR _YoY = [Orders YoY %]
+			VAR _BadgeClass = IF(ISBLANK(_YoY), "badge-neu", IF(_YoY >= 0, "badge-pos", "badge-neg"))
+			VAR _BadgeTxt = IF(ISBLANK(_YoY), "&mdash; vs PY", IF(_YoY >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(_YoY), "0.0%") & " YoY")
+			
+			VAR _Pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__V", [Orders]
+			        ),
+			        NOT ISBLANK([__V])
+			    )
+			VAR _Ranked = ADDCOLUMNS(_Pts, "__Idx", RANKX(_Pts, 'Dim_Date'[Year-Month Sort], , ASC, DENSE) - 1)
+			VAR _Cnt = COUNTROWS(_Ranked)
+			VAR _MinV = MINX(_Ranked, [__V])
+			VAR _MaxV = MAXX(_Ranked, [__V])
+			VAR _Span = IF(_MaxV = _MinV, 1, _MaxV - _MinV)
+			VAR _W = 240
+			VAR _H = 68
+			VAR _Coords =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _X = ROUND(IF(_Cnt <= 1, _W / 2, DIVIDE([__Idx], _Cnt - 1) * _W), 1)
+			        VAR _Y = ROUND(_H - 8 - DIVIDE([__V] - _MinV, _Span) * (_H - 16), 1)
+			        RETURN _X & "," & _Y,
+			        " ",
+			        'Dim_Date'[Year-Month Sort], ASC
+			    )
+			VAR _LastX = ROUND(IF(_Cnt <= 1, _W / 2, _W), 1)
+			VAR _LastVal = MAXX(TOPN(1, _Ranked, 'Dim_Date'[Year-Month Sort], DESC), [__V])
+			VAR _LastY = ROUND(_H - 8 - DIVIDE(_LastVal - _MinV, _Span) * (_H - 16), 1)
+			VAR _AreaPts = IF(_Cnt > 1, "0," & _H & " " & _Coords & " " & _W & "," & _H, "")
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:26px 32px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <span class=""card-eyebrow"">Distinct Orders</span>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""display:flex;align-items:flex-end;justify-content:space-between;gap:16px;"">
+			    <div>
+			      <div class=""kpi-val"">" & _Val & "</div>
+			      <div style=""font-size:19px;color:#64748B;margin-top:6px;"">Avg order value " & FORMAT([Avg Order Value], "$#,0") & "</div>
+			    </div>
+			    <svg width=""240"" height=""68"" viewBox=""0 0 240 68"" role=""img"" aria-label=""Monthly orders sparkline"">
+			      <defs>
+			        <linearGradient id=""spkOrders"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""#0F766E"" stop-opacity=""0.22"" />
+			          <stop offset=""100%"" stop-color=""#0F766E"" stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <polygon points=""" & _AreaPts & """ fill=""url(#spkOrders)"" />
+			      <polyline points=""" & _Coords & """ fill=""none"" stroke=""#0F766E"" stroke-width=""3.5"" stroke-linecap=""round"" stroke-linejoin=""round"" />
+			      <circle cx=""" & _LastX & """ cy=""" & _LastY & """ r=""5"" fill=""#0F766E"" />
+			    </svg>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: a5cfc1b6-fd21-42e3-8256-de82a1d58748
+
+	measure 'HTML Overview Banner' =
+			
+			VAR _Headline = [Overview Headline]
+			VAR _TopCatTbl = TOPN(1, ADDCOLUMNS(VALUES('Dim_Product'[Category]), "__S", [Total Sales]), [__S], DESC, 'Dim_Product'[Category], ASC)
+			VAR _TopCat = CONCATENATEX(_TopCatTbl, 'Dim_Product'[Category], ", ")
+			VAR _TopCatShare = FORMAT(DIVIDE(MAXX(_TopCatTbl, [__S]), [Total Sales]), "0%")
+			
+			VAR _TopSegTbl = TOPN(1, ADDCOLUMNS(VALUES('Dim_Customer'[Segment]), "__S", [Total Sales]), [__S], DESC, 'Dim_Customer'[Segment], ASC)
+			VAR _TopSeg = CONCATENATEX(_TopSegTbl, 'Dim_Customer'[Segment], ", ")
+			
+			VAR _SoWhat =
+			    "So what: " & _TopCat & " leads revenue at " & _TopCatShare & " of total volume anchored by the " & _TopSeg &
+			    " segment" & IF(NOT ISBLANK([Profit YoY %]) && [Profit YoY %] < [Sales YoY %],
+			        " — profit growth trails top-line expansion, signaling discount pressure to review in Profit Drivers.",
+			        " — bottom-line conversion remains healthy across active order cohorts.")
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""flex-direction:row;align-items:center;justify-content:space-between;padding:0 36px;background:linear-gradient(90deg,rgba(15,118,110,0.07) 0%,rgba(255,255,255,0.95) 36%);border-color:rgba(15,118,110,0.26);"">
+			  <div style=""display:flex;align-items:center;gap:24px;min-width:0;"">
+			    <div style=""width:58px;height:58px;min-width:58px;border-radius:16px;background:rgba(15,118,110,0.13);display:flex;align-items:center;justify-content:center;"">
+			      <svg width=""30"" height=""30"" viewBox=""0 0 24 24"" fill=""none"" stroke=""#0F766E"" stroke-width=""2.3"" stroke-linecap=""round"" stroke-linejoin=""round"" role=""img"" aria-label=""Executive Insight Icon"">
+			        <path d=""M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"" />
+			      </svg>
+			    </div>
+			    <div style=""display:flex;flex-direction:column;gap:4px;min-width:0;"">
+			      <div style=""font-size:25px;font-weight:800;color:#0F172A;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"">" & _Headline & "</div>
+			      <div style=""font-size:21px;font-weight:500;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"">" & _SoWhat & "</div>
+			    </div>
+			  </div>
+			  <span class=""badge badge-pos"" style=""flex-shrink:0;"">Executive Summary</span>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: ac7167a9-0904-47d9-adc3-dccede3c1e12
+
+	measure 'HTML Top 5 Products' =
+			
+			VAR _Top5 =
+			    TOPN(
+			        5,
+			        FILTER(
+			            ADDCOLUMNS(
+			                VALUES('Dim_Product'[Product Name]),
+			                "__Sales", [Total Sales],
+			                "__Profit", [Total Profit]
+			            ),
+			            NOT ISBLANK([__Sales]) && [__Sales] > 0
+			        ),
+			        [__Sales], DESC,
+			        'Dim_Product'[Product Name], ASC
+			    )
+			VAR _Ranked =
+			    ADDCOLUMNS(
+			        _Top5,
+			        "__Rank", RANKX(_Top5, [__Sales], , DESC, DENSE)
+			    )
+			VAR _MaxSales = MAXX(_Ranked, [__Sales])
+			
+			VAR _Rows =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _RawName = 'Dim_Product'[Product Name]
+			        VAR _SafeName = SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(_RawName, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+			        VAR _PctNum = ROUND(DIVIDE([__Sales], _MaxSales, 0) * 100, 1)
+			        VAR _PctCss = SUBSTITUTE(FORMAT(_PctNum, "0.0"), ",", ".") & "%"
+			        VAR _IsLoss = [__Profit] < 0
+			        VAR _RankBg = IF([__Rank] = 1, "#0F766E", "#F1EFE8")
+			        VAR _RankColor = IF([__Rank] = 1, "#FFFFFF", "#334155")
+			        VAR _FillClass = IF(_IsLoss, "bar-fill-copper", "bar-fill-teal")
+			        VAR _ProfitTag =
+			            IF(
+			                _IsLoss,
+			                "<span style=""color:#C2410C;font-weight:700;"">Loss " & FORMAT([__Profit], "$#,0") & "</span>",
+			                "<span style=""color:#64748B;"">Profit " & FORMAT([__Profit], "$#,0") & "</span>"
+			            )
+			        RETURN
+			        "<div style=""display:flex;flex-direction:column;gap:10px;"">" &
+			          "<div style=""display:flex;align-items:center;justify-content:space-between;gap:14px;"">" &
+			            "<div style=""display:flex;align-items:center;gap:14px;min-width:0;"">" &
+			              "<span style=""width:34px;height:34px;min-width:34px;border-radius:10px;background:" & _RankBg & ";color:" & _RankColor & ";display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;"">" & [__Rank] & "</span>" &
+			              "<span style=""font-size:21px;font-weight:600;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"">" & _SafeName & "</span>" &
+			            "</div>" &
+			            "<div style=""display:flex;align-items:center;gap:14px;flex-shrink:0;"">" &
+			              "<span style=""font-size:18px;"">" & _ProfitTag & "</span>" &
+			              "<span style=""font-size:22px;font-weight:800;color:#0F172A;font-variant-numeric:tabular-nums;"">" & FORMAT([__Sales], "$#,0") & "</span>" &
+			            "</div>" &
+			          "</div>" &
+			          "<div class=""bar-track"" style=""height:11px;""><div class=""" & _FillClass & """ style=""width:" & _PctCss & ";""></div></div>" &
+			        "</div>",
+			        "",
+			        [__Rank], ASC
+			    )
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:30px 34px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <div>
+			      <div class=""card-eyebrow"">Product Leaderboard</div>
+			      <div class=""card-title"" style=""margin-top:4px;"">Top 5 Products by Sales</div>
+			    </div>
+			    <span class=""badge badge-pos"">% of #1 SKU</span>
+			  </div>
+			  <div style=""display:flex;flex-direction:column;justify-content:space-between;flex:1;margin-top:22px;gap:16px;"">" &
+			    IF(LEN(_Rows) = 0, "<div style=""font-size:22px;color:#64748B;"">No product sales in current selection.</div>", _Rows) &
+			  "</div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: d5f753e7-546e-47f6-8f14-8ebf9d999e1b
+
+	measure 'Selected Metric 3M Moving Avg' =
+			
+			IF(
+			    ISBLANK(SELECTEDVALUE('Dim_Date'[Year-Month])),
+			    BLANK(),
+			    VAR _Choice = SELECTEDVALUE('Metric Switch'[Metric Switch Order], 0)
+			    VAR _CurrentDate = MAX('Dim_Date'[Date])
+			    VAR _MonthStart = DATE(YEAR(_CurrentDate), MONTH(_CurrentDate), 1)
+			    VAR _Window = DATESBETWEEN('Dim_Date'[Date], EOMONTH(_MonthStart, -3) + 1, _CurrentDate)
+			    RETURN
+			    SWITCH(
+			        _Choice,
+			        0, [Sales 3M Moving Avg],
+			        1, CALCULATE(AVERAGEX(VALUES('Dim_Date'[Year-Month]), [Total Profit]), REMOVEFILTERS('Dim_Date'), _Window),
+			        2, CALCULATE(AVERAGEX(VALUES('Dim_Date'[Year-Month]), [Orders]), REMOVEFILTERS('Dim_Date'), _Window)
+			    )
+			)
+		displayFolder: Metric Switch
+		lineageTag: 49cf0112-235d-4e0f-86f2-8475acaff0f3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Hero Trend Title' =
+			
+			VAR _Choice = SELECTEDVALUE('Metric Switch'[Metric Switch Order], 0)
+			VAR _MetricName = SWITCH(_Choice, 0, "Sales", 1, "Profit", 2, "Orders", "Sales")
+			
+			VAR _MonthTbl =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__Val", SWITCH(_Choice, 0, [Total Sales], 1, [Total Profit], 2, [Orders]),
+			            "__Label", FORMAT(MIN('Dim_Date'[Date]), "MMM yyyy")
+			        ),
+			        NOT ISBLANK([__Val])
+			    )
+			VAR _PeakRow = TOPN(1, _MonthTbl, [__Val], DESC, 'Dim_Date'[Year-Month Sort], DESC)
+			VAR _PeakMonth = CONCATENATEX(_PeakRow, [__Label], ", ")
+			VAR _PeakVal = MAXX(_PeakRow, [__Val])
+			VAR _AvgVal = AVERAGEX(_MonthTbl, [__Val])
+			VAR _PctAbove = DIVIDE(_PeakVal - _AvgVal, _AvgVal)
+			
+			VAR _PeakTxt =
+			    IF(
+			        _Choice = 2,
+			        FORMAT(_PeakVal, "#,0"),
+			        IF(_PeakVal >= 1000000, FORMAT(_PeakVal / 1000000, "$#,0.0") & "M", FORMAT(_PeakVal / 1000, "$#,0.0") & "K")
+			    )
+			
+			VAR _QtrTbl =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES('Dim_Date'[Quarter]),
+			            "__QVal", SWITCH(_Choice, 0, [Total Sales], 1, [Total Profit], 2, [Orders])
+			        ),
+			        NOT ISBLANK([__QVal])
+			    )
+			VAR _TopQtr = CONCATENATEX(TOPN(1, _QtrTbl, [__QVal], DESC, 'Dim_Date'[Quarter], ASC), 'Dim_Date'[Quarter], ", ")
+			VAR _LeadPrefix = IF(COUNTROWS(_QtrTbl) > 1, _TopQtr & " Leads " & _MetricName & " — ", "")
+			
+			RETURN
+			IF(
+			    COUNTROWS(_MonthTbl) = 0,
+			    "No " & LOWER(_MetricName) & " data in current selection",
+			    _LeadPrefix & _PeakMonth & " Peaks at " & _PeakTxt & " (+" & FORMAT(_PctAbove, "0%") & " vs. Avg)"
+			)
+		displayFolder: Narrative
+		lineageTag: 7eb903d7-a22a-499b-a9dd-c0eeed592d2a
+
+	measure 'HTML Card Category' =
+			
+			VAR _TopTbl =
+			    TOPN(
+			        1,
+			        FILTER(
+			            ADDCOLUMNS(
+			                VALUES('Dim_Product'[Category]),
+			                "__S", [Total Sales],
+			                "__M", [Profit Margin %]
+			            ),
+			            NOT ISBLANK([__S])
+			        ),
+			        [__S], DESC,
+			        'Dim_Product'[Category], ASC
+			    )
+			VAR _TopCat = CONCATENATEX(_TopTbl, 'Dim_Product'[Category], ", ")
+			VAR _TopShare = FORMAT(DIVIDE(MAXX(_TopTbl, [__S]), [Total Sales]), "0.0%")
+			VAR _TopMargin = FORMAT(MAXX(_TopTbl, [__M]), "0.0%")
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:28px 32px;"">
+			  <div style=""display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"">
+			    <div>
+			      <div class=""card-eyebrow"">Category Mix</div>
+			      <div class=""card-title"" style=""margin-top:4px;"">Sales by Category</div>
+			    </div>
+			    <span class=""badge badge-pos"">" & _TopCat & ": " & _TopShare & "</span>
+			  </div>
+			  <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.16);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-size:19px;"">
+			    <span style=""color:#475569;""><strong style=""color:#0F172A;"">" & _TopCat & "</strong> leads volume at <strong style=""color:#0F766E;"">" & _TopMargin & "</strong> margin</span>
+			    <span style=""color:#64748B;font-weight:600;"">Click bar to filter</span>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: 00b95921-5711-4a53-859c-a5d4c04b4716
+
+	measure 'HTML Card Top States' =
+			
+			VAR _Top5 =
+			    TOPN(
+			        5,
+			        FILTER(
+			            ADDCOLUMNS(VALUES('Dim_Geography'[State]), "__S", [Total Sales]),
+			            NOT ISBLANK([__S])
+			        ),
+			        [__S], DESC,
+			        'Dim_Geography'[State], ASC
+			    )
+			VAR _Top5Share = FORMAT(DIVIDE(SUMX(_Top5, [__S]), [Total Sales]), "0.0%")
+			VAR _Rank1 = TOPN(1, _Top5, [__S], DESC, 'Dim_Geography'[State], ASC)
+			VAR _State1 = CONCATENATEX(_Rank1, 'Dim_Geography'[State], ", ")
+			VAR _State1Val = FORMAT(MAXX(_Rank1, [__S]), "$#,0")
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:28px 32px;"">
+			  <div style=""display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"">
+			    <div>
+			      <div class=""card-eyebrow"">Geographic Leaders</div>
+			      <div class=""card-title"" style=""margin-top:4px;"">Top 5 States by Sales</div>
+			    </div>
+			    <span class=""badge badge-pos"">Top 5 = " & _Top5Share & "</span>
+			  </div>
+			  <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.16);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-size:19px;"">
+			    <span style=""color:#475569;"">#1 Market: <strong style=""color:#0F172A;"">" & _State1 & "</strong> (<strong style=""color:#0F766E;"">" & _State1Val & "</strong>)</span>
+			    <span style=""color:#64748B;font-weight:600;"">Click state to filter</span>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: 8abdc36a-8c29-4577-9fef-9b937b6d0cd2
+
+	measure 'HTML Card Segment' =
+			
+			VAR _IsFiltered = HASONEVALUE('Dim_Customer'[Segment])
+			VAR _SegTbl =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES('Dim_Customer'[Segment]),
+			            "__S", [Total Sales],
+			            "__M", [Profit Margin %]
+			        ),
+			        NOT ISBLANK([__S])
+			    )
+			VAR _VolTop = TOPN(1, _SegTbl, [__S], DESC, 'Dim_Customer'[Segment], ASC)
+			VAR _VolName = CONCATENATEX(_VolTop, 'Dim_Customer'[Segment], ", ")
+			VAR _AllSegSales = CALCULATE([Total Sales], ALLSELECTED('Dim_Customer'[Segment]))
+			VAR _VolShare = FORMAT(DIVIDE(MAXX(_VolTop, [__S]), _AllSegSales), "0.0%")
+			VAR _VolMargin = FORMAT(MAXX(_VolTop, [__M]), "0.0%")
+			
+			VAR _MarginTop = TOPN(1, _SegTbl, [__M], DESC, 'Dim_Customer'[Segment], ASC)
+			VAR _MarginName = CONCATENATEX(_MarginTop, 'Dim_Customer'[Segment], ", ")
+			VAR _BestMargin = FORMAT(MAXX(_MarginTop, [__M]), "0.0%")
+			
+			VAR _SegCount = COUNTROWS(_SegTbl)
+			VAR _BadgeClass = IF(_IsFiltered, "badge-pos", "badge-neu")
+			VAR _BadgeTxt = IF(_IsFiltered, "Filtered: " & _VolName, _SegCount & IF(_SegCount = 1, " Segment", " Segments"))
+			
+			VAR _FooterLeft =
+			    IF(
+			        _IsFiltered,
+			        "<strong style=""color:#0F172A;"">" & _VolName & "</strong> delivers <strong style=""color:#0F766E;"">" & _VolShare & "</strong> of sales at <strong style=""color:#0F172A;"">" & _VolMargin & "</strong> margin",
+			        "<strong style=""color:#0F172A;"">" & _VolName & "</strong> drives <strong style=""color:#0F766E;"">" & _VolShare & "</strong> of volume · <strong style=""color:#0F172A;"">" & _MarginName & "</strong> leads margin (<strong style=""color:#0F766E;"">" & _BestMargin & "</strong>)"
+			    )
+			VAR _FooterRight = IF(_IsFiltered, "Click to reset", "Click slice or row")
+			
+			VAR _Body = "
+			<div class=""card-shell copper-accent"" style=""padding:28px 32px;"">
+			  <div style=""display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"">
+			    <div>
+			      <div class=""card-eyebrow"">Customer Mix</div>
+			      <div class=""card-title"" style=""margin-top:4px;"">Sales by Segment</div>
+			    </div>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.16);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-size:19px;"">
+			    <span style=""color:#475569;"">" & _FooterLeft & "</span>
+			    <span style=""color:#64748B;font-weight:600;"">" & _FooterRight & "</span>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: e2171752-1fd7-433b-89cb-53a8585fd2d1
+
+	measure 'HTML Donut Center' =
+			
+			VAR _S = [Total Sales]
+			VAR _AllSegSales = CALCULATE([Total Sales], ALLSELECTED('Dim_Customer'[Segment]))
+			VAR _Seg = SELECTEDVALUE('Dim_Customer'[Segment])
+			VAR _Label = IF(HASONEVALUE('Dim_Customer'[Segment]), UPPER(_Seg), "ALL SEGMENTS")
+			VAR _ValTxt = IF(_S >= 1000000, FORMAT(_S / 1000000, "$#,0.00") & "M", FORMAT(_S / 1000, "$#,0.0") & "K")
+			VAR _PctTxt = FORMAT(DIVIDE(_S, _AllSegSales, 1), "0.0%") & " share"
+			VAR _Accent =
+			    SWITCH(
+			        _Seg,
+			        "Corporate", "#C2410C",
+			        "Home Office", "#475569",
+			        "#0F766E"
+			    )
+			
+			RETURN
+			"<style>
+			  html, body { margin:0; padding:0; width:100vw; height:100vh; overflow:hidden; background:transparent !important; font-family:'Segoe UI',sans-serif; display:flex; align-items:center; justify-content:center; }
+			</style>
+			<div style=""text-align:center;line-height:1.18;pointer-events:none;"">
+			  <div style=""font-size:15px;font-weight:700;letter-spacing:0.07em;color:#64748B;"">" & _Label & "</div>
+			  <div style=""font-size:34px;font-weight:800;color:#0F172A;margin:4px 0;font-variant-numeric:tabular-nums;"">" & _ValTxt & "</div>
+			  <div style=""font-size:17px;font-weight:700;color:" & _Accent & ";"">" & _PctTxt & "</div>
+			</div>"
+		displayFolder: HTML Visuals
+		lineageTag: 6137a22d-0207-4920-8361-cec044f3bd8b
+
+	measure 'Category Track Max' = MAXX(ALLSELECTED('Dim_Product'[Category]), [Total Sales]) * 1.12
+		formatString: "AED"#,0.###############;-"AED"#,0.###############;"AED"#,0.###############
+		displayFolder: Sales
+		lineageTag: 6d0e43e2-9b1e-44aa-9d98-2d02aefdaff5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-AE"}
+
+	measure 'Loss-Making Order Rate %' =
+			
+			DIVIDE([Loss-Making Orders], [Orders])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Profit & Discount
+		lineageTag: 8f1b66ee-ee36-46ec-ae5f-757b5ea7fb3d
+
+	measure 'Discounted Sales Share %' =
+			
+			DIVIDE(
+			    CALCULATE([Total Sales], 'Fact_Orders'[Discount] > 0),
+			    [Total Sales]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Profit & Discount
+		lineageTag: 56cb81d4-ff7d-4038-8679-07fa236a15bb
+
+	measure 'HTML KPI Drivers Profit' =
+			
+			VAR _Val = FORMAT([Total Profit], "$#,0")
+			VAR _YoY = [Profit YoY %]
+			VAR _BadgeClass = IF(ISBLANK(_YoY), "badge-neu", IF(_YoY >= 0, "badge-pos", "badge-neg"))
+			VAR _BadgeTxt = IF(ISBLANK(_YoY), "&mdash; vs PY", IF(_YoY >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(_YoY), "0.0%") & " YoY")
+			
+			VAR _Pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__V", [Total Profit]
+			        ),
+			        NOT ISBLANK([__V])
+			    )
+			VAR _Ranked = ADDCOLUMNS(_Pts, "__Idx", RANKX(_Pts, 'Dim_Date'[Year-Month Sort], , ASC, DENSE) - 1)
+			VAR _Cnt = COUNTROWS(_Ranked)
+			VAR _MinV = MINX(_Ranked, [__V])
+			VAR _MaxV = MAXX(_Ranked, [__V])
+			VAR _Span = IF(_MaxV = _MinV, 1, _MaxV - _MinV)
+			VAR _W = 240
+			VAR _H = 68
+			VAR _Coords =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _X = ROUND(IF(_Cnt <= 1, _W / 2, DIVIDE([__Idx], _Cnt - 1) * _W), 1)
+			        VAR _Y = ROUND(_H - 8 - DIVIDE([__V] - _MinV, _Span) * (_H - 16), 1)
+			        RETURN _X & "," & _Y,
+			        " ",
+			        'Dim_Date'[Year-Month Sort], ASC
+			    )
+			VAR _LastX = ROUND(IF(_Cnt <= 1, _W / 2, _W), 1)
+			VAR _LastVal = MAXX(TOPN(1, _Ranked, 'Dim_Date'[Year-Month Sort], DESC), [__V])
+			VAR _LastY = ROUND(_H - 8 - DIVIDE(_LastVal - _MinV, _Span) * (_H - 16), 1)
+			VAR _AreaPts = IF(_Cnt > 1, "0," & _H & " " & _Coords & " " & _W & "," & _H, "")
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:26px 32px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <span class=""card-eyebrow"">Net Operating Profit</span>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""display:flex;align-items:flex-end;justify-content:space-between;gap:16px;"">
+			    <div>
+			      <div class=""kpi-val"">" & _Val & "</div>
+			      <div style=""font-size:19px;color:#64748B;margin-top:6px;"">Profit per order " & FORMAT(DIVIDE([Total Profit], [Orders]), "$#,0") & "</div>
+			    </div>
+			    <svg width=""240"" height=""68"" viewBox=""0 0 240 68"" role=""img"" aria-label=""Monthly net profit sparkline"">
+			      <defs>
+			        <linearGradient id=""spkDrvProfit"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""#0F766E"" stop-opacity=""0.22"" />
+			          <stop offset=""100%"" stop-color=""#0F766E"" stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <polygon points=""" & _AreaPts & """ fill=""url(#spkDrvProfit)"" />
+			      <polyline points=""" & _Coords & """ fill=""none"" stroke=""#0F766E"" stroke-width=""3.5"" stroke-linecap=""round"" stroke-linejoin=""round"" />
+			      <circle cx=""" & _LastX & """ cy=""" & _LastY & """ r=""5"" fill=""#0F766E"" />
+			    </svg>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: e22c239c-3e3e-4884-82c3-e70f37df56ad
+
+	measure 'HTML KPI Drivers Margin' =
+			
+			VAR _Val = FORMAT([Profit Margin %], "0.0%")
+			VAR _YoY = [Margin YoY %]
+			VAR _BadgeClass = IF(ISBLANK(_YoY), "badge-neu", IF(_YoY >= 0, "badge-pos", "badge-neg"))
+			VAR _BadgeTxt = IF(ISBLANK(_YoY), "&mdash; vs PY", IF(_YoY >= 0, "&#9650; ", "&#9660; ") & FORMAT(ABS(_YoY), "0.0%") & " YoY")
+			VAR _Stroke = IF([Profit Margin %] >= 0.10, "#0F766E", "#C2410C")
+			
+			VAR _Pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__V", [Profit Margin %]
+			        ),
+			        NOT ISBLANK([__V])
+			    )
+			VAR _Ranked = ADDCOLUMNS(_Pts, "__Idx", RANKX(_Pts, 'Dim_Date'[Year-Month Sort], , ASC, DENSE) - 1)
+			VAR _Cnt = COUNTROWS(_Ranked)
+			VAR _MinV = MINX(_Ranked, [__V])
+			VAR _MaxV = MAXX(_Ranked, [__V])
+			VAR _Span = IF(_MaxV = _MinV, 1, _MaxV - _MinV)
+			VAR _W = 240
+			VAR _H = 68
+			VAR _Coords =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _X = ROUND(IF(_Cnt <= 1, _W / 2, DIVIDE([__Idx], _Cnt - 1) * _W), 1)
+			        VAR _Y = ROUND(_H - 8 - DIVIDE([__V] - _MinV, _Span) * (_H - 16), 1)
+			        RETURN _X & "," & _Y,
+			        " ",
+			        'Dim_Date'[Year-Month Sort], ASC
+			    )
+			VAR _LastX = ROUND(IF(_Cnt <= 1, _W / 2, _W), 1)
+			VAR _LastVal = MAXX(TOPN(1, _Ranked, 'Dim_Date'[Year-Month Sort], DESC), [__V])
+			VAR _LastY = ROUND(_H - 8 - DIVIDE(_LastVal - _MinV, _Span) * (_H - 16), 1)
+			VAR _AreaPts = IF(_Cnt > 1, "0," & _H & " " & _Coords & " " & _W & "," & _H, "")
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:26px 32px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <span class=""card-eyebrow"">Operating Margin %</span>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""display:flex;align-items:flex-end;justify-content:space-between;gap:16px;"">
+			    <div>
+			      <div class=""kpi-val"">" & _Val & "</div>
+			      <div style=""font-size:19px;color:#64748B;margin-top:6px;"">Target threshold: 12.0%+</div>
+			    </div>
+			    <svg width=""240"" height=""68"" viewBox=""0 0 240 68"" role=""img"" aria-label=""Monthly operating margin sparkline"">
+			      <defs>
+			        <linearGradient id=""spkDrvMargin"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""" & _Stroke & """ stop-opacity=""0.22"" />
+			          <stop offset=""100%"" stop-color=""" & _Stroke & """ stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <polygon points=""" & _AreaPts & """ fill=""url(#spkDrvMargin)"" />
+			      <polyline points=""" & _Coords & """ fill=""none"" stroke=""" & _Stroke & """ stroke-width=""3.5"" stroke-linecap=""round"" stroke-linejoin=""round"" />
+			      <circle cx=""" & _LastX & """ cy=""" & _LastY & """ r=""5"" fill=""" & _Stroke & """ />
+			    </svg>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: 732d4820-5822-4571-8df6-97078bb3f8f2
+
+	measure 'HTML KPI Avg Discount' =
+			
+			VAR _Curr = [Avg Discount %]
+			VAR _Prev = CALCULATE([Avg Discount %], SAMEPERIODLASTYEAR('Dim_Date'[Date]))
+			VAR _Diff = IF(ISBLANK(_Prev), BLANK(), _Curr - _Prev)
+			VAR _Val = FORMAT(_Curr, "0.0%")
+			VAR _BadgeClass = IF(ISBLANK(_Diff), "badge-neu", IF(_Diff <= 0, "badge-pos", "badge-neg"))
+			VAR _BadgeTxt = IF(ISBLANK(_Diff), "&mdash; vs PY", IF(_Diff > 0, "&#9650; +", "&#9660; -") & FORMAT(ABS(_Diff) * 100, "0.0") & " pts")
+			
+			VAR _Pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__V", [Avg Discount %]
+			        ),
+			        NOT ISBLANK([__V])
+			    )
+			VAR _Ranked = ADDCOLUMNS(_Pts, "__Idx", RANKX(_Pts, 'Dim_Date'[Year-Month Sort], , ASC, DENSE) - 1)
+			VAR _Cnt = COUNTROWS(_Ranked)
+			VAR _MinV = MINX(_Ranked, [__V])
+			VAR _MaxV = MAXX(_Ranked, [__V])
+			VAR _Span = IF(_MaxV = _MinV, 1, _MaxV - _MinV)
+			VAR _W = 240
+			VAR _H = 68
+			VAR _Coords =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _X = ROUND(IF(_Cnt <= 1, _W / 2, DIVIDE([__Idx], _Cnt - 1) * _W), 1)
+			        VAR _Y = ROUND(_H - 8 - DIVIDE([__V] - _MinV, _Span) * (_H - 16), 1)
+			        RETURN _X & "," & _Y,
+			        " ",
+			        'Dim_Date'[Year-Month Sort], ASC
+			    )
+			VAR _LastX = ROUND(IF(_Cnt <= 1, _W / 2, _W), 1)
+			VAR _LastVal = MAXX(TOPN(1, _Ranked, 'Dim_Date'[Year-Month Sort], DESC), [__V])
+			VAR _LastY = ROUND(_H - 8 - DIVIDE(_LastVal - _MinV, _Span) * (_H - 16), 1)
+			VAR _AreaPts = IF(_Cnt > 1, "0," & _H & " " & _Coords & " " & _W & "," & _H, "")
+			
+			VAR _Body = "
+			<div class=""card-shell copper-accent"" style=""padding:26px 32px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <span class=""card-eyebrow"">Avg Discount Rate</span>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""display:flex;align-items:flex-end;justify-content:space-between;gap:16px;"">
+			    <div>
+			      <div class=""kpi-val"">" & _Val & "</div>
+			      <div style=""font-size:19px;color:#64748B;margin-top:6px;"">" & FORMAT([Discounted Sales Share %], "0.0%") & " of revenue discounted</div>
+			    </div>
+			    <svg width=""240"" height=""68"" viewBox=""0 0 240 68"" role=""img"" aria-label=""Monthly average discount sparkline"">
+			      <defs>
+			        <linearGradient id=""spkDrvDisc"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""#C2410C"" stop-opacity=""0.22"" />
+			          <stop offset=""100%"" stop-color=""#C2410C"" stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <polygon points=""" & _AreaPts & """ fill=""url(#spkDrvDisc)"" />
+			      <polyline points=""" & _Coords & """ fill=""none"" stroke=""#C2410C"" stroke-width=""3.5"" stroke-linecap=""round"" stroke-linejoin=""round"" />
+			      <circle cx=""" & _LastX & """ cy=""" & _LastY & """ r=""5"" fill=""#C2410C"" />
+			    </svg>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: b6e7958e-473c-46ec-b94e-74490d62c91b
+
+	measure 'HTML KPI Loss Rate' =
+			
+			VAR _Curr = [Loss-Making Order Rate %]
+			VAR _Prev = CALCULATE([Loss-Making Order Rate %], SAMEPERIODLASTYEAR('Dim_Date'[Date]))
+			VAR _Diff = IF(ISBLANK(_Prev), BLANK(), _Curr - _Prev)
+			VAR _Val = FORMAT(_Curr, "0.0%")
+			VAR _BadgeClass = IF(ISBLANK(_Diff), "badge-neu", IF(_Diff <= 0, "badge-pos", "badge-neg"))
+			VAR _BadgeTxt = IF(ISBLANK(_Diff), "&mdash; vs PY", IF(_Diff > 0, "&#9650; +", "&#9660; -") & FORMAT(ABS(_Diff) * 100, "0.0") & " pts")
+			
+			VAR _Pts =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Date', 'Dim_Date'[Year-Month], 'Dim_Date'[Year-Month Sort]),
+			            "__V", [Loss-Making Order Rate %]
+			        ),
+			        NOT ISBLANK([__V])
+			    )
+			VAR _Ranked = ADDCOLUMNS(_Pts, "__Idx", RANKX(_Pts, 'Dim_Date'[Year-Month Sort], , ASC, DENSE) - 1)
+			VAR _Cnt = COUNTROWS(_Ranked)
+			VAR _MinV = MINX(_Ranked, [__V])
+			VAR _MaxV = MAXX(_Ranked, [__V])
+			VAR _Span = IF(_MaxV = _MinV, 1, _MaxV - _MinV)
+			VAR _W = 240
+			VAR _H = 68
+			VAR _Coords =
+			    CONCATENATEX(
+			        _Ranked,
+			        VAR _X = ROUND(IF(_Cnt <= 1, _W / 2, DIVIDE([__Idx], _Cnt - 1) * _W), 1)
+			        VAR _Y = ROUND(_H - 8 - DIVIDE([__V] - _MinV, _Span) * (_H - 16), 1)
+			        RETURN _X & "," & _Y,
+			        " ",
+			        'Dim_Date'[Year-Month Sort], ASC
+			    )
+			VAR _LastX = ROUND(IF(_Cnt <= 1, _W / 2, _W), 1)
+			VAR _LastVal = MAXX(TOPN(1, _Ranked, 'Dim_Date'[Year-Month Sort], DESC), [__V])
+			VAR _LastY = ROUND(_H - 8 - DIVIDE(_LastVal - _MinV, _Span) * (_H - 16), 1)
+			VAR _AreaPts = IF(_Cnt > 1, "0," & _H & " " & _Coords & " " & _W & "," & _H, "")
+			
+			VAR _Body = "
+			<div class=""card-shell copper-accent"" style=""padding:26px 32px;"">
+			  <div style=""display:flex;align-items:center;justify-content:space-between;"">
+			    <span class=""card-eyebrow"">Loss-Making Order Rate</span>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""display:flex;align-items:flex-end;justify-content:space-between;gap:16px;"">
+			    <div>
+			      <div class=""kpi-val"">" & _Val & "</div>
+			      <div style=""font-size:19px;color:#64748B;margin-top:6px;"">" & FORMAT([Loss-Making Orders], "#,0") & " unprofitable orders</div>
+			    </div>
+			    <svg width=""240"" height=""68"" viewBox=""0 0 240 68"" role=""img"" aria-label=""Monthly loss-making order rate sparkline"">
+			      <defs>
+			        <linearGradient id=""spkDrvLoss"" x1=""0"" y1=""0"" x2=""0"" y2=""1"">
+			          <stop offset=""0%"" stop-color=""#C2410C"" stop-opacity=""0.22"" />
+			          <stop offset=""100%"" stop-color=""#C2410C"" stop-opacity=""0"" />
+			        </linearGradient>
+			      </defs>
+			      <polygon points=""" & _AreaPts & """ fill=""url(#spkDrvLoss)"" />
+			      <polyline points=""" & _Coords & """ fill=""none"" stroke=""#C2410C"" stroke-width=""3.5"" stroke-linecap=""round"" stroke-linejoin=""round"" />
+			      <circle cx=""" & _LastX & """ cy=""" & _LastY & """ r=""5"" fill=""#C2410C"" />
+			    </svg>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: f7df046e-d577-4e28-8bb3-00cf1852c17c
+
+	measure 'HTML Drivers Banner' =
+			
+			VAR _Headline = [Drivers Headline]
+			VAR _WorstSubTbl =
+			    TOPN(
+			        1,
+			        FILTER(
+			            ADDCOLUMNS(
+			                VALUES('Dim_Product'[Sub-Category]),
+			                "__P", [Total Profit],
+			                "__D", [Avg Discount %]
+			            ),
+			            NOT ISBLANK([__P])
+			        ),
+			        [__P], ASC,
+			        'Dim_Product'[Sub-Category], ASC
+			    )
+			VAR _WorstSub = CONCATENATEX(_WorstSubTbl, 'Dim_Product'[Sub-Category], ", ")
+			VAR _WorstProfit = MAXX(_WorstSubTbl, [__P])
+			VAR _WorstDisc = FORMAT(MAXX(_WorstSubTbl, [__D]), "0.0%")
+			
+			VAR _SoWhat =
+			    IF(
+			        _WorstProfit < 0,
+			        "Diagnostic focus: " & _WorstSub & " is the primary profit drag (" & FORMAT(_WorstProfit, "$#,0") & ") driven by a " & _WorstDisc & " average discount rate — review discount caps below.",
+			        "Diagnostic focus: " & _WorstSub & " posts the lowest profit (" & FORMAT(_WorstProfit, "$#,0") & ") at " & _WorstDisc & " avg discount — compare sub-category margins and discount tiers below."
+			    )
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""flex-direction:row;align-items:center;justify-content:space-between;padding:0 36px;background:linear-gradient(90deg,rgba(194,65,12,0.08) 0%,rgba(255,255,255,0.96) 38%);border-color:rgba(194,65,12,0.28);"">
+			  <div style=""display:flex;align-items:center;gap:24px;min-width:0;"">
+			    <div style=""width:58px;height:58px;min-width:58px;border-radius:16px;background:rgba(194,65,12,0.13);display:flex;align-items:center;justify-content:center;"">
+			      <svg width=""30"" height=""30"" viewBox=""0 0 24 24"" fill=""none"" stroke=""#C2410C"" stroke-width=""2.3"" stroke-linecap=""round"" stroke-linejoin=""round"" role=""img"" aria-label=""Margin Diagnostic Icon"">
+			        <path d=""M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"" />
+			        <line x1=""12"" y1=""9"" x2=""12"" y2=""13"" />
+			        <line x1=""12"" y1=""17"" x2=""12.01"" y2=""17"" />
+			      </svg>
+			    </div>
+			    <div style=""display:flex;flex-direction:column;gap:4px;min-width:0;"">
+			      <div style=""font-size:25px;font-weight:800;color:#0F172A;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"">" & _Headline & "</div>
+			      <div style=""font-size:21px;font-weight:500;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"">" & _SoWhat & "</div>
+			    </div>
+			  </div>
+			  <span class=""badge badge-neg"" style=""flex-shrink:0;"">Margin Diagnostics</span>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: d4dc8a30-0e1a-42c0-a900-5d15246e7112
+
+	measure 'HTML Card SubCategory' =
+			
+			VAR _SubTbl =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES('Dim_Product'[Sub-Category]),
+			            "__P", [Total Profit],
+			            "__M", [Profit Margin %]
+			        ),
+			        NOT ISBLANK([__P])
+			    )
+			VAR _LossCount = COUNTROWS(FILTER(_SubTbl, [__P] < 0))
+			VAR _BadgeClass = IF(_LossCount > 0, "badge-neg", "badge-pos")
+			VAR _BadgeTxt = IF(_LossCount > 0, _LossCount & " Loss-Making", "All Profitable")
+			
+			VAR _BestRow = TOPN(1, _SubTbl, [__P], DESC, 'Dim_Product'[Sub-Category], ASC)
+			VAR _BestName = CONCATENATEX(_BestRow, 'Dim_Product'[Sub-Category], ", ")
+			VAR _BestVal = FORMAT(MAXX(_BestRow, [__P]), "+$#,0;-$#,0;$0")
+			
+			VAR _WorstRow = TOPN(1, _SubTbl, [__P], ASC, 'Dim_Product'[Sub-Category], ASC)
+			VAR _WorstName = CONCATENATEX(_WorstRow, 'Dim_Product'[Sub-Category], ", ")
+			VAR _WorstProfit = MAXX(_WorstRow, [__P])
+			VAR _WorstVal = FORMAT(_WorstProfit, "+$#,0;-$#,0;$0")
+			
+			VAR _FooterLeft =
+			    "<strong style=""color:#0F172A;"">" & _BestName & "</strong> leads (<strong style=""color:#0F766E;"">" & _BestVal & "</strong>) &middot; " &
+			    "<strong style=""color:#0F172A;"">" & _WorstName & "</strong> ranks lowest (<strong style=""color:" & IF(_WorstProfit < 0, "#C2410C", "#0F766E") & ";"">" & _WorstVal & "</strong>)"
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:28px 32px;"">
+			  <div style=""display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"">
+			    <div>
+			      <div class=""card-eyebrow"">Sub-Category Profitability</div>
+			      <div class=""card-title"" style=""margin-top:4px;"">Profit &amp; Margin by Sub-Category</div>
+			    </div>
+			    <span class=""badge " & _BadgeClass & """>" & _BadgeTxt & "</span>
+			  </div>
+			  <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.16);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-size:19px;"">
+			    <span style=""color:#475569;"">" & _FooterLeft & "</span>
+			    <span style=""color:#64748B;font-weight:600;"">Click bar to filter</span>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: f5dc121f-8f22-4550-8cdc-fbb5c4b4458e
+
+	measure 'HTML Card Discount Cliff' =
+			
+			VAR _FullMargin = CALCULATE([Profit Margin %], 'Fact_Orders'[Discount] = 0)
+			VAR _DeepMargin = CALCULATE([Profit Margin %], 'Fact_Orders'[Discount] > 0.20)
+			VAR _DeepProfit = CALCULATE([Total Profit], 'Fact_Orders'[Discount] > 0.20)
+			VAR _DropPts = (_DeepMargin - _FullMargin) * 100
+			
+			VAR _FooterLeft =
+			    IF(
+			        ISBLANK(_DeepMargin),
+			        "Full-price orders convert at <strong style=""color:#0F766E;"">" & FORMAT(_FullMargin, "0.0%") & "</strong> margin with zero discount drag",
+			        "Margin drops from <strong style=""color:#0F766E;"">" & FORMAT(_FullMargin, "0.0%") & "</strong> (0% disc.) to <strong style=""color:#C2410C;"">" &
+			        FORMAT(_DeepMargin, "0.0%") & "</strong> (&gt;20% disc., <strong style=""color:#C2410C;"">" & FORMAT(_DeepProfit, "+$#,0;-$#,0;$0") & "</strong>)"
+			    )
+			
+			VAR _Body = "
+			<div class=""card-shell copper-accent"" style=""padding:28px 32px;"">
+			  <div style=""display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"">
+			    <div>
+			      <div class=""card-eyebrow"">Discount Elasticity</div>
+			      <div class=""card-title"" style=""margin-top:4px;"">The Discount Margin Cliff</div>
+			    </div>
+			    <span class=""badge badge-neg"">" & IF(ISBLANK(_DropPts), "Break-Even: 20% Cap", FORMAT(_DropPts, "+0.0;-0.0;0.0") & " pts Cliff") & "</span>
+			  </div>
+			  <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.16);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-size:19px;"">
+			    <span style=""color:#475569;"">" & _FooterLeft & "</span>
+			    <span style=""color:#64748B;font-weight:600;"">Click tier to filter</span>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: 00bb9421-6f5f-469b-a3d2-cf402a10b3b4
+
+	measure 'HTML Top 5 & Bottom 5 Products' =
+			
+			VAR _ProdTbl =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Dim_Product', 'Dim_Product'[Product Name], 'Dim_Product'[Sub-Category]),
+			            "__S", [Total Sales],
+			            "__P", [Total Profit],
+			            "__M", [Profit Margin %],
+			            "__D", [Avg Discount %]
+			        ),
+			        NOT ISBLANK([__P])
+			    )
+			VAR _TotalProfitAll = [Total Profit]
+			VAR _Top5 = TOPN(5, _ProdTbl, [__P], DESC, 'Dim_Product'[Product Name], ASC)
+			VAR _Bot5 = TOPN(5, _ProdTbl, [__P], ASC, 'Dim_Product'[Product Name], ASC)
+			
+			VAR _Top5Sum = SUMX(_Top5, [__P])
+			VAR _Bot5Sum = SUMX(_Bot5, [__P])
+			VAR _Top5Share = IF(_TotalProfitAll > 0, FORMAT(DIVIDE(_Top5Sum, _TotalProfitAll), "0.0%"), "N/A")
+			
+			VAR _TopRows =
+			    CONCATENATEX(
+			        _Top5,
+			        VAR _CurP = [__P]
+			        VAR _CurName = 'Dim_Product'[Product Name]
+			        VAR _CurSub = 'Dim_Product'[Sub-Category]
+			        VAR _CurM = FORMAT([__M], "0.0%")
+			        VAR _CurD = FORMAT([__D], "0%")
+			        VAR _Rank = COUNTROWS(FILTER(_Top5, [__P] > _CurP || ([__P] = _CurP && 'Dim_Product'[Product Name] < _CurName))) + 1
+			        RETURN
+			        "<div style=""display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;"">" &
+			          "<div style=""display:flex;align-items:center;gap:12px;min-width:0;flex:1;"">" &
+			            "<span style=""width:28px;height:28px;min-width:28px;border-radius:8px;background:rgba(15,118,110,0.12);color:#0F766E;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;"">" & _Rank & "</span>" &
+			            "<div style=""min-width:0;flex:1;"">" &
+			              "<div title=""" & _CurName & """ style=""font-size:17px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"">" & _CurName & "</div>" &
+			              "<div style=""font-size:14px;font-weight:600;color:#64748B;margin-top:2px;"">" & _CurSub & " &middot; Avg Disc: <span style=""color:#0F172A;"">" & _CurD & "</span></div>" &
+			            "</div>" &
+			          "</div>" &
+			          "<div style=""text-align:right;flex-shrink:0;"">" &
+			            "<div style=""font-size:18px;font-weight:800;color:#0F766E;font-variant-numeric:tabular-nums;"">" & FORMAT(_CurP, "+$#,0;-$#,0;$0") & "</div>" &
+			            "<div style=""font-size:14px;font-weight:700;color:#475569;"">" & _CurM & " margin</div>" &
+			          "</div>" &
+			        "</div>",
+			        "",
+			        [__P], DESC,
+			        'Dim_Product'[Product Name], ASC
+			    )
+			
+			VAR _BotRows =
+			    CONCATENATEX(
+			        _Bot5,
+			        VAR _CurP = [__P]
+			        VAR _CurName = 'Dim_Product'[Product Name]
+			        VAR _CurSub = 'Dim_Product'[Sub-Category]
+			        VAR _CurM = FORMAT([__M], "0.0%")
+			        VAR _CurD = FORMAT([__D], "0%")
+			        VAR _Rank = COUNTROWS(FILTER(_Bot5, [__P] < _CurP || ([__P] = _CurP && 'Dim_Product'[Product Name] < _CurName))) + 1
+			        VAR _IsLoss = _CurP < 0
+			        VAR _NumColor = IF(_IsLoss, "#C2410C", "#475569")
+			        VAR _PillBg = IF(_IsLoss, "rgba(194,65,12,0.12)", "#F1EFE8")
+			        RETURN
+			        "<div style=""display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;background:#FFFFFF;border:1px solid " & IF(_IsLoss, "rgba(194,65,12,0.24)", "#E2E8F0") & ";border-radius:12px;"">" &
+			          "<div style=""display:flex;align-items:center;gap:12px;min-width:0;flex:1;"">" &
+			            "<span style=""width:28px;height:28px;min-width:28px;border-radius:8px;background:" & _PillBg & ";color:" & _NumColor & ";font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;"">" & _Rank & "</span>" &
+			            "<div style=""min-width:0;flex:1;"">" &
+			              "<div title=""" & _CurName & """ style=""font-size:17px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"">" & _CurName & "</div>" &
+			              "<div style=""font-size:14px;font-weight:600;color:#64748B;margin-top:2px;"">" & _CurSub & " &middot; Avg Disc: <span style=""color:" & _NumColor & ";font-weight:700;"">" & _CurD & "</span></div>" &
+			            "</div>" &
+			          "</div>" &
+			          "<div style=""text-align:right;flex-shrink:0;"">" &
+			            "<div style=""font-size:18px;font-weight:800;color:" & _NumColor & ";font-variant-numeric:tabular-nums;"">" & FORMAT(_CurP, "+$#,0;-$#,0;$0") & "</div>" &
+			            "<div style=""font-size:14px;font-weight:700;color:#475569;"">" & _CurM & " margin</div>" &
+			          "</div>" &
+			        "</div>",
+			        "",
+			        [__P], ASC,
+			        'Dim_Product'[Product Name], ASC
+			    )
+			
+			VAR _Body = "
+			<div class=""card-shell"" style=""padding:26px 32px;justify-content:space-between;"">
+			  <div style=""display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"">
+			    <div>
+			      <div class=""card-eyebrow"">SKU Profit Concentration</div>
+			      <div class=""card-title"" style=""margin-top:4px;"">Top 5 Profit Engines vs. Bottom 5 Profit Drags</div>
+			    </div>
+			    <span class=""badge badge-neu"">Top 5 = " & _Top5Share & " of Net Profit</span>
+			  </div>
+			
+			  <div style=""display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:14px 0;"">
+			    <div style=""background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;"">
+			      <div style=""display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px 4px;"">
+			        <span style=""font-size:16px;font-weight:800;color:#0F766E;letter-spacing:0.04em;text-transform:uppercase;"">&#9650; Top 5 Profit Generators</span>
+			        <span style=""font-size:16px;font-weight:800;color:#0F766E;"">" & FORMAT(_Top5Sum, "+$#,0;-$#,0;$0") & "</span>
+			      </div>
+			      " & _TopRows & "
+			    </div>
+			
+			    <div style=""background:#FDF8F6;border:1px solid rgba(194,65,12,0.20);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;"">
+			      <div style=""display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px 4px;"">
+			        <span style=""font-size:16px;font-weight:800;color:#C2410C;letter-spacing:0.04em;text-transform:uppercase;"">&#9660; Bottom 5 Profit Drags</span>
+			        <span style=""font-size:16px;font-weight:800;color:#C2410C;"">" & FORMAT(_Bot5Sum, "+$#,0;-$#,0;$0") & "</span>
+			      </div>
+			      " & _BotRows & "
+			    </div>
+			  </div>
+			
+			  <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.16);border-radius:14px;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;font-size:18px;"">
+			    <span style=""color:#475569;"">Bottom 5 SKUs erode <strong style=""color:#C2410C;"">" & FORMAT(ABS(MIN(0, _Bot5Sum)), "$#,0") & "</strong> in operating profit — driven by elevated line-item discounting</span>
+			    <span style=""color:#64748B;font-weight:600;"">Hover product for full SKU title</span>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: 7066e36c-4f8c-442c-ac0d-1ecf76692751
+
+	measure 'HTML What To Do' =
+			
+			VAR _DeepLoss = CALCULATE([Total Profit], 'Fact_Orders'[Discount] > 0.20)
+			VAR _DeepOrders = CALCULATE([Orders], 'Fact_Orders'[Discount] > 0.20)
+			VAR _RecoveryUpside = ABS(MIN(0, _DeepLoss))
+			
+			VAR _SubTbl =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES('Dim_Product'[Sub-Category]),
+			            "__P", [Total Profit],
+			            "__M", [Profit Margin %],
+			            "__D", [Avg Discount %]
+			        ),
+			        NOT ISBLANK([__P])
+			    )
+			VAR _WorstSubRow = TOPN(1, _SubTbl, [__P], ASC, 'Dim_Product'[Sub-Category], ASC)
+			VAR _WorstSub = CONCATENATEX(_WorstSubRow, 'Dim_Product'[Sub-Category], ", ")
+			VAR _WorstSubProfit = MAXX(_WorstSubRow, [__P])
+			VAR _WorstSubDisc = FORMAT(MAXX(_WorstSubRow, [__D]), "0.0%")
+			
+			VAR _BestSubRow = TOPN(1, _SubTbl, [__P], DESC, 'Dim_Product'[Sub-Category], ASC)
+			VAR _BestSub = CONCATENATEX(_BestSubRow, 'Dim_Product'[Sub-Category], ", ")
+			VAR _BestSubProfit = MAXX(_BestSubRow, [__P])
+			VAR _BestSubMargin = FORMAT(MAXX(_BestSubRow, [__M]), "0.0%")
+			
+			VAR _ProdTbl =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES('Dim_Product'[Product Name]),
+			            "__P", [Total Profit],
+			            "__D", [Avg Discount %]
+			        ),
+			        NOT ISBLANK([__P])
+			    )
+			VAR _WorstSkuRow = TOPN(1, _ProdTbl, [__P], ASC, 'Dim_Product'[Product Name], ASC)
+			VAR _WorstSku = CONCATENATEX(_WorstSkuRow, 'Dim_Product'[Product Name], ", ")
+			VAR _WorstSkuShort = IF(LEN(_WorstSku) > 38, LEFT(_WorstSku, 35) & "...", _WorstSku)
+			VAR _WorstSkuProfit = MAXX(_WorstSkuRow, [__P])
+			
+			VAR _Act1Body =
+			    IF(
+			        _DeepLoss < 0,
+			        "Enforce a hard <strong style=""color:#0F172A;"">20% discount cap</strong> requiring manager approval. Eliminating &gt;20% cuts across <strong style=""color:#C2410C;"">" & FORMAT(_DeepOrders, "#,0") & " orders</strong> recovers up to <strong style=""color:#0F766E;"">+" & FORMAT(_RecoveryUpside, "$#,0") & "</strong>.",
+			        "Maintain the current <strong style=""color:#0F766E;"">&le;20% discount ceiling</strong> — active orders in this selection avoid deep-discount margin erosion."
+			    )
+			
+			VAR _Act2Body =
+			    IF(
+			        _WorstSubProfit < 0,
+			        "Audit pricing &amp; vendor cost on <strong style=""color:#0F172A;"">" & _WorstSub & "</strong> (<strong style=""color:#C2410C;"">" & FORMAT(_WorstSubProfit, "+$#,0;-$#,0;$0") & "</strong> at <strong style=""color:#C2410C;"">" & _WorstSubDisc & "</strong> avg disc.) and remove <strong style=""color:#0F172A;"">" & _WorstSkuShort & "</strong> (<strong style=""color:#C2410C;"">" & FORMAT(_WorstSkuProfit, "+$#,0;-$#,0;$0") & "</strong>) from blanket promos.",
+			        "Review promo elasticity on <strong style=""color:#0F172A;"">" & _WorstSub & "</strong> (<strong style=""color:#0F172A;"">" & FORMAT(_WorstSubProfit, "+$#,0;-$#,0;$0") & "</strong>) and tighten discounting on <strong style=""color:#0F172A;"">" & _WorstSkuShort & "</strong> to lift baseline margin."
+			    )
+			
+			VAR _Act3Body =
+			    "Bundle <strong style=""color:#0F172A;"">" & _BestSub & "</strong> (<strong style=""color:#0F766E;"">+" & FORMAT(_BestSubProfit, "$#,0") & "</strong> profit &middot; <strong style=""color:#0F766E;"">" & _BestSubMargin & "</strong> margin) into standard quotes instead of price cuts to expand operating margin."
+			
+			VAR _Body = "
+			<div class=""card-shell copper-accent"" style=""padding:26px 32px;justify-content:space-between;"">
+			  <div style=""display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"">
+			    <div>
+			      <div class=""card-eyebrow"">Prescriptive Playbook</div>
+			      <div class=""card-title"" style=""margin-top:4px;"">What To Do Next</div>
+			    </div>
+			    <span class=""badge badge-pos"">Est. Upside: +" & FORMAT(_RecoveryUpside, "$#,0") & "</span>
+			  </div>
+			
+			  <div style=""display:flex;flex-direction:column;gap:14px;margin:12px 0;"">
+			    <div style=""background:#FDF8F6;border:1px solid rgba(194,65,12,0.22);border-left:5px solid #C2410C;border-radius:14px;padding:15px 18px;"">
+			      <div style=""display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;"">
+			        <span style=""font-size:17px;font-weight:800;color:#0F172A;"">1. Cap Line-Item Discounts at 20%</span>
+			        <span style=""font-size:13px;font-weight:800;color:#C2410C;text-transform:uppercase;letter-spacing:0.04em;"">High Impact</span>
+			      </div>
+			      <div style=""font-size:16px;line-height:1.42;color:#475569;"">" & _Act1Body & "</div>
+			    </div>
+			
+			    <div style=""background:#F8FAFC;border:1px solid #E2E8F0;border-left:5px solid #64748B;border-radius:14px;padding:15px 18px;"">
+			      <div style=""display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;"">
+			        <span style=""font-size:17px;font-weight:800;color:#0F172A;"">2. Reprice &amp; Gate Loss-Leader SKUs</span>
+			        <span style=""font-size:13px;font-weight:800;color:#475569;text-transform:uppercase;letter-spacing:0.04em;"">SKU Fix</span>
+			      </div>
+			      <div style=""font-size:16px;line-height:1.42;color:#475569;"">" & _Act2Body & "</div>
+			    </div>
+			
+			    <div style=""background:#F3FAF9;border:1px solid rgba(15,118,110,0.22);border-left:5px solid #0F766E;border-radius:14px;padding:15px 18px;"">
+			      <div style=""display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;"">
+			        <span style=""font-size:17px;font-weight:800;color:#0F172A;"">3. Scale High-Margin Attach Bundles</span>
+			        <span style=""font-size:13px;font-weight:800;color:#0F766E;text-transform:uppercase;letter-spacing:0.04em;"">Growth Lever</span>
+			      </div>
+			      <div style=""font-size:16px;line-height:1.42;color:#475569;"">" & _Act3Body & "</div>
+			    </div>
+			  </div>
+			
+			  <div style=""background:#F7F5F0;border:1px solid rgba(100,116,139,0.16);border-radius:14px;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;font-size:17px;"">
+			    <span style=""color:#475569;"">Actions recalculate live with active filters</span>
+			    <span style=""color:#0F766E;font-weight:700;"">Profit Drivers Complete</span>
+			  </div>
+			</div>"
+			RETURN [HTML Base CSS] & _Body
+		displayFolder: HTML Visuals
+		lineageTag: a6b2e661-cd0e-47a6-a803-eea0690cda6c
+
+	column Placeholder
+		isHidden
+		lineageTag: 5440e452-1abf-4b6b-96d1-a0ace0a40e98
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Placeholder", 0)
+

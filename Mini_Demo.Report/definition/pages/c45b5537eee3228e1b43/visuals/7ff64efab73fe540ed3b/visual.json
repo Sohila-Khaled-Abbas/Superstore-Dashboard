@@ -1,0 +1,324 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "7ff64efab73fe540ed3b",
+  "position": {
+    "x": 2747,
+    "y": 1520,
+    "z": 21502,
+    "height": 468,
+    "width": 1021,
+    "tabOrder": 19002
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Customer"
+                    }
+                  },
+                  "Property": "Segment"
+                }
+              },
+              "queryRef": "Dim_Customer.Segment",
+              "nativeQueryRef": "Segment"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Sales"
+                }
+              },
+              "queryRef": "_Measures.Total Sales",
+              "nativeQueryRef": "Total Sales"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Profit"
+                }
+              },
+              "queryRef": "_Measures.Total Profit",
+              "nativeQueryRef": "Total Profit"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Profit Margin %"
+                }
+              },
+              "queryRef": "_Measures.Profit Margin %",
+              "nativeQueryRef": "Profit Margin %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Dim_Customer"
+                  }
+                },
+                "Property": "Segment"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"background\": \"transparent\",\n  \"padding\": 0,\n  \"spacing\": 24,\n  \"data\": {\"name\": \"dataset\"},\n  \"transform\": [\n    {\n      \"joinaggregate\": [\n        {\"op\": \"sum\", \"field\": \"Total Sales\", \"as\": \"AllSales\"},\n        {\"op\": \"count\", \"as\": \"SegCount\"},\n        {\"op\": \"min\", \"field\": \"Segment\", \"as\": \"FirstSeg\"},\n        {\"op\": \"max\", \"field\": \"Profit Margin %\", \"as\": \"MaxMargin\"}\n      ]\n    },\n    {\n      \"sort\": [{\"field\": \"Total Sales\", \"order\": \"descending\"}],\n      \"window\": [{\"op\": \"rank\", \"as\": \"Rank\"}]\n    },\n    {\"calculate\": \"format(datum[''Total Sales''] / datum.AllSales, ''.1%'')\", \"as\": \"SharePctTxt\"},\n    {\n      \"calculate\": \"datum[''Total Sales''] >= 1000000 ? ''$'' + format(datum[''Total Sales''] / 1000000, ''.2f'') + ''M'' : ''$'' + format(datum[''Total Sales''] / 1000, ''.1f'') + ''K''\",\n      \"as\": \"SalesShortTxt\"\n    },\n    {\n      \"calculate\": \"datum[''Total Profit''] >= 1000000 ? ''$'' + format(datum[''Total Profit''] / 1000000, ''.2f'') + ''M'' : ''$'' + format(datum[''Total Profit''] / 1000, ''.1f'') + ''K''\",\n      \"as\": \"ProfitShortTxt\"\n    },\n    {\n      \"calculate\": \"datum.ProfitShortTxt + '' profit  ·  '' + format(datum[''Profit Margin %''], ''.1%'') + '' margin''\",\n      \"as\": \"SubStoryTxt\"\n    },\n    {\n      \"calculate\": \"datum.Rank == 1 ? ''Volume Engine'' : (datum[''Profit Margin %''] >= datum.MaxMargin - 0.0001 ? ''Highest Margin'' : ''Core Tier'')\",\n      \"as\": \"RoleTagTxt\"\n    },\n    {\"calculate\": \"datum.__selected__ == ''on'' ? 1 : 0\", \"as\": \"IsSelected\"},\n    {\"joinaggregate\": [{\"op\": \"sum\", \"field\": \"IsSelected\", \"as\": \"SelectedCount\"}]},\n    {\n      \"calculate\": \"datum.SelectedCount > 0 ? (datum.__selected__ == ''on'' ? datum[''Total Sales''] : 0) : datum[''Total Sales'']\",\n      \"as\": \"ActiveSalesRow\"\n    },\n    {\n      \"calculate\": \"datum.SelectedCount > 0 ? (datum.__selected__ == ''on'' ? upper(datum.Segment) : '''') : (datum.SegCount == 1 ? upper(datum.Segment) : ''ALL SEGMENTS'')\",\n      \"as\": \"ActiveLabelRow\"\n    },\n    {\n      \"joinaggregate\": [\n        {\"op\": \"sum\", \"field\": \"ActiveSalesRow\", \"as\": \"CenterSales\"},\n        {\"op\": \"max\", \"field\": \"ActiveLabelRow\", \"as\": \"CenterLabel\"}\n      ]\n    },\n    {\n      \"calculate\": \"datum.CenterSales >= 1000000 ? ''$'' + format(datum.CenterSales / 1000000, ''.2f'') + ''M'' : ''$'' + format(datum.CenterSales / 1000, ''.1f'') + ''K''\",\n      \"as\": \"CenterSalesTxt\"\n    },\n    {\n      \"calculate\": \"format(datum.CenterSales / datum.AllSales, ''.1%'') + '' share''\",\n      \"as\": \"CenterShareTxt\"\n    },\n    {\n      \"calculate\": \"datum.CenterLabel == ''CORPORATE'' ? ''#C2410C'' : (datum.CenterLabel == ''HOME OFFICE'' ? ''#475569'' : ''#0F766E'')\",\n      \"as\": \"CenterAccent\"\n    },\n    {\"calculate\": \"0\", \"as\": \"CardLeft\"},\n    {\"calculate\": \"560\", \"as\": \"CardRight\"},\n    {\"calculate\": \"8\", \"as\": \"AccentRight\"},\n    {\"calculate\": \"26\", \"as\": \"TextLeft\"},\n    {\"calculate\": \"536\", \"as\": \"TextRight\"},\n    {\"calculate\": \"16 + (datum.Rank - 1) * 146\", \"as\": \"CardTop\"},\n    {\"calculate\": \"datum.CardTop + 128\", \"as\": \"CardBottom\"},\n    {\"calculate\": \"datum.CardTop + 16\", \"as\": \"AccentTop\"},\n    {\"calculate\": \"datum.CardTop + 112\", \"as\": \"AccentBottom\"},\n    {\"calculate\": \"datum.CardTop + 32\", \"as\": \"Row1Y\"},\n    {\"calculate\": \"datum.CardTop + 66\", \"as\": \"Row2Y\"},\n    {\"calculate\": \"datum.CardTop + 94\", \"as\": \"BarTop\"},\n    {\"calculate\": \"datum.CardTop + 106\", \"as\": \"BarBottom\"},\n    {\"calculate\": \"26 + 510 * (datum[''Total Sales''] / datum.AllSales)\", \"as\": \"BarFillRight\"}\n  ],\n  \"hconcat\": [\n    {\n      \"width\": 420,\n      \"height\": 452,\n      \"layer\": [\n        {\n          \"params\": [\n            {\"name\": \"hoverArc\", \"select\": {\"type\": \"point\", \"on\": \"mouseover\", \"clear\": \"mouseout\"}}\n          ],\n          \"mark\": {\n            \"type\": \"arc\",\n            \"innerRadius\": 114,\n            \"outerRadius\": 186,\n            \"cornerRadius\": 12,\n            \"padAngle\": 0.024,\n            \"stroke\": \"#FFFFFF\",\n            \"strokeWidth\": 2.5,\n            \"cursor\": \"pointer\"\n          },\n          \"encoding\": {\n            \"theta\": {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"stack\": true},\n            \"order\": {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"sort\": \"descending\"},\n            \"color\": {\n              \"field\": \"Segment\",\n              \"type\": \"nominal\",\n              \"scale\": {\n                \"domain\": [\"Consumer\", \"Corporate\", \"Home Office\"],\n                \"range\": [\"#0F766E\", \"#C2410C\", \"#64748B\"]\n              },\n              \"legend\": null\n            },\n            \"opacity\": {\n              \"condition\": [\n                {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.25},\n                {\"param\": \"hoverArc\", \"empty\": false, \"value\": 0.88}\n              ],\n              \"value\": 1\n            },\n            \"tooltip\": [\n              {\"field\": \"Segment\", \"type\": \"nominal\"},\n              {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"format\": \"$,.0f\"},\n              {\"field\": \"Total Profit\", \"type\": \"quantitative\", \"format\": \"$,.0f\"},\n              {\"field\": \"Profit Margin %\", \"type\": \"quantitative\", \"format\": \".1%\"}\n            ]\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"radius\": 150,\n            \"align\": \"center\",\n            \"baseline\": \"middle\",\n            \"font\": \"Segoe UI\",\n            \"fontSize\": 18,\n            \"fontWeight\": \"bold\",\n            \"color\": \"#FFFFFF\"\n          },\n          \"encoding\": {\n            \"theta\": {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"stack\": true},\n            \"order\": {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"sort\": \"descending\"},\n            \"text\": {\"field\": \"SharePctTxt\", \"type\": \"nominal\"},\n            \"opacity\": {\n              \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35},\n              \"value\": 1\n            }\n          }\n        },\n        {\n          \"transform\": [{\"filter\": \"datum.Segment == datum.FirstSeg\"}],\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"center\",\n            \"baseline\": \"middle\",\n            \"dy\": -42,\n            \"font\": \"Segoe UI\",\n            \"fontSize\": 15,\n            \"fontWeight\": \"bold\",\n            \"color\": \"#64748B\"\n          },\n          \"encoding\": {\"text\": {\"field\": \"CenterLabel\", \"type\": \"nominal\"}}\n        },\n        {\n          \"transform\": [{\"filter\": \"datum.Segment == datum.FirstSeg\"}],\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"center\",\n            \"baseline\": \"middle\",\n            \"dy\": 2,\n            \"font\": \"Segoe UI\",\n            \"fontSize\": 40,\n            \"fontWeight\": 800,\n            \"color\": \"#0F172A\"\n          },\n          \"encoding\": {\"text\": {\"field\": \"CenterSalesTxt\", \"type\": \"nominal\"}}\n        },\n        {\n          \"transform\": [{\"filter\": \"datum.Segment == datum.FirstSeg\"}],\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"center\",\n            \"baseline\": \"middle\",\n            \"dy\": 44,\n            \"font\": \"Segoe UI\",\n            \"fontSize\": 18,\n            \"fontWeight\": \"bold\"\n          },\n          \"encoding\": {\n            \"text\": {\"field\": \"CenterShareTxt\", \"type\": \"nominal\"},\n            \"color\": {\"field\": \"CenterAccent\", \"type\": \"nominal\", \"scale\": null}\n          }\n        }\n      ]\n    },\n    {\n      \"width\": 560,\n      \"height\": 452,\n      \"encoding\": {\n        \"x\": {\"type\": \"quantitative\", \"scale\": {\"domain\": [0, 560]}, \"axis\": null},\n        \"y\": {\"type\": \"quantitative\", \"scale\": {\"domain\": [452, 0]}, \"axis\": null}\n      },\n      \"layer\": [\n        {\n          \"params\": [\n            {\"name\": \"hoverRow\", \"select\": {\"type\": \"point\", \"on\": \"mouseover\", \"clear\": \"mouseout\"}}\n          ],\n          \"mark\": {\n            \"type\": \"rect\",\n            \"cornerRadius\": 16,\n            \"strokeWidth\": 1.5,\n            \"cursor\": \"pointer\"\n          },\n          \"encoding\": {\n            \"x\": {\"field\": \"CardLeft\", \"type\": \"quantitative\"},\n            \"x2\": {\"field\": \"CardRight\", \"type\": \"quantitative\"},\n            \"y\": {\"field\": \"CardTop\", \"type\": \"quantitative\"},\n            \"y2\": {\"field\": \"CardBottom\", \"type\": \"quantitative\"},\n            \"fill\": {\n              \"condition\": [\n                {\"test\": \"datum.__selected__ == ''on''\", \"value\": \"#F1EFE8\"},\n                {\"param\": \"hoverRow\", \"empty\": false, \"value\": \"#F8FAFC\"}\n              ],\n              \"value\": \"#FFFFFF\"\n            },\n            \"stroke\": {\n              \"condition\": [\n                {\"test\": \"datum.__selected__ == ''on''\", \"value\": \"#0F766E\"},\n                {\"param\": \"hoverRow\", \"empty\": false, \"value\": \"#CBD5E1\"}\n              ],\n              \"value\": \"#E2E8F0\"\n            },\n            \"opacity\": {\n              \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.4},\n              \"value\": 1\n            },\n            \"tooltip\": [\n              {\"field\": \"Segment\", \"type\": \"nominal\"},\n              {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"format\": \"$,.0f\"},\n              {\"field\": \"Total Profit\", \"type\": \"quantitative\", \"format\": \"$,.0f\"},\n              {\"field\": \"Profit Margin %\", \"type\": \"quantitative\", \"format\": \".1%\"}\n            ]\n          }\n        },\n        {\n          \"mark\": {\"type\": \"rect\", \"cornerRadius\": 4},\n          \"encoding\": {\n            \"x\": {\"field\": \"CardLeft\", \"type\": \"quantitative\"},\n            \"x2\": {\"field\": \"AccentRight\", \"type\": \"quantitative\"},\n            \"y\": {\"field\": \"AccentTop\", \"type\": \"quantitative\"},\n            \"y2\": {\"field\": \"AccentBottom\", \"type\": \"quantitative\"},\n            \"color\": {\n              \"field\": \"Segment\",\n              \"type\": \"nominal\",\n              \"scale\": {\n                \"domain\": [\"Consumer\", \"Corporate\", \"Home Office\"],\n                \"range\": [\"#0F766E\", \"#C2410C\", \"#64748B\"]\n              },\n              \"legend\": null\n            },\n            \"opacity\": {\n              \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35},\n              \"value\": 1\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"left\",\n            \"baseline\": \"middle\",\n            \"font\": \"Segoe UI\",\n            \"fontSize\": 22,\n            \"fontWeight\": \"bold\",\n            \"color\": \"#0F172A\"\n          },\n          \"encoding\": {\n            \"x\": {\"field\": \"TextLeft\", \"type\": \"quantitative\"},\n            \"y\": {\"field\": \"Row1Y\", \"type\": \"quantitative\"},\n            \"text\": {\"field\": \"Segment\", \"type\": \"nominal\"},\n            \"opacity\": {\n              \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.4},\n              \"value\": 1\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"left\",\n            \"baseline\": \"middle\",\n            \"font\": \"Segoe UI\",\n            \"fontSize\": 17,\n            \"fontWeight\": 600,\n            \"color\": \"#475569\"\n          },\n          \"encoding\": {\n            \"x\": {\"field\": \"TextLeft\", \"type\": \"quantitative\"},\n            \"y\": {\"field\": \"Row2Y\", \"type\": \"quantitative\"},\n            \"text\": {\"field\": \"SubStoryTxt\", \"type\": \"nominal\"},\n            \"opacity\": {\n              \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.4},\n              \"value\": 1\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"right\",\n            \"baseline\": \"middle\",\n            \"font\": \"Segoe UI\",\n            \"fontSize\": 23,\n            \"fontWeight\": 800,\n            \"color\": \"#0F172A\"\n          },\n          \"encoding\": {\n            \"x\": {\"field\": \"TextRight\", \"type\": \"quantitative\"},\n            \"y\": {\"field\": \"Row1Y\", \"type\": \"quantitative\"},\n            \"text\": {\"field\": \"SalesShortTxt\", \"type\": \"nominal\"},\n            \"opacity\": {\n              \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.4},\n              \"value\": 1\n            }\n          }\n        },\n        {\n          \"mark\": {\n            \"type\": \"text\",\n            \"align\": \"right\",\n            \"baseline\": \"middle\",\n            \"font\": \"Segoe UI\",\n            \"fontSize\": 17,\n            \"fontWeight\": \"bold\"\n          },\n          \"encoding\": {\n            \"x\": {\"field\": \"TextRight\", \"type\": \"quantitative\"},\n            \"y\": {\"field\": \"Row2Y\", \"type\": \"quantitative\"},\n            \"text\": {\"field\": \"RoleTagTxt\", \"type\": \"nominal\"},\n            \"color\": {\n              \"field\": \"Segment\",\n              \"type\": \"nominal\",\n              \"scale\": {\n                \"domain\": [\"Consumer\", \"Corporate\", \"Home Office\"],\n                \"range\": [\"#0F766E\", \"#C2410C\", \"#475569\"]\n              },\n              \"legend\": null\n            },\n            \"opacity\": {\n              \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.4},\n              \"value\": 1\n            }\n          }\n        },\n        {\n          \"mark\": {\"type\": \"rect\", \"cornerRadius\": 6, \"color\": \"#F1EFE8\"},\n          \"encoding\": {\n            \"x\": {\"field\": \"TextLeft\", \"type\": \"quantitative\"},\n            \"x2\": {\"field\": \"TextRight\", \"type\": \"quantitative\"},\n            \"y\": {\"field\": \"BarTop\", \"type\": \"quantitative\"},\n            \"y2\": {\"field\": \"BarBottom\", \"type\": \"quantitative\"}\n          }\n        },\n        {\n          \"mark\": {\"type\": \"rect\", \"cornerRadius\": 6},\n          \"encoding\": {\n            \"x\": {\"field\": \"TextLeft\", \"type\": \"quantitative\"},\n            \"x2\": {\"field\": \"BarFillRight\", \"type\": \"quantitative\"},\n            \"y\": {\"field\": \"BarTop\", \"type\": \"quantitative\"},\n            \"y2\": {\"field\": \"BarBottom\", \"type\": \"quantitative\"},\n            \"color\": {\n              \"field\": \"Segment\",\n              \"type\": \"nominal\",\n              \"scale\": {\n                \"domain\": [\"Consumer\", \"Corporate\", \"Home Office\"],\n                \"range\": [\"#0F766E\", \"#C2410C\", \"#64748B\"]\n              },\n              \"legend\": null\n            },\n            \"opacity\": {\n              \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35},\n              \"value\": 1\n            }\n          }\n        }\n      ]\n    }\n  ],\n  \"config\": {\"view\": {\"stroke\": \"transparent\"}}\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenuSelector": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.3'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "468D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1021D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

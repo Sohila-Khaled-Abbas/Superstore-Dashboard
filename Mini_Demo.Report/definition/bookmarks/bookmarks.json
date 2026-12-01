@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "3a6508d0764e472ed874",
+      "displayName": "Filter Drawer Toggles",
+      "children": [
+        "aebb4a780cc0fa76d278",
+        "a7015e4e0ab300f5eb32",
+        "e56c800c114bf10243bb",
+        "e9e0df7138fe53a11869"
+      ]
+    }
+  ]
+}

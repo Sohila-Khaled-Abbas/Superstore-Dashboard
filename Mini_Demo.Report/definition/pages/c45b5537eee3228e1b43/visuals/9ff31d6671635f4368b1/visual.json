@@ -1,0 +1,277 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9ff31d6671635f4368b1",
+  "position": {
+    "x": 544,
+    "y": 1524,
+    "z": 18000,
+    "height": 472,
+    "width": 1021,
+    "tabOrder": 19000
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Product"
+                    }
+                  },
+                  "Property": "Category"
+                }
+              },
+              "queryRef": "Dim_Product.Category",
+              "nativeQueryRef": "Category"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Sales"
+                }
+              },
+              "queryRef": "_Measures.Total Sales",
+              "nativeQueryRef": "Total Sales"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Dim_Product"
+                  }
+                },
+                "Property": "Category"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vegaLite'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\n  \"background\": \"transparent\",\n  \"padding\": {\"left\": 8, \"right\": 24, \"top\": 12, \"bottom\": 12},\n  \"data\": {\"name\": \"dataset\"},\n  \"transform\": [\n    {\"joinaggregate\": [{\"op\": \"max\", \"field\": \"Total Sales\", \"as\": \"MaxSales\"}]},\n    {\"calculate\": \"datum.MaxSales * 1.24\", \"as\": \"TrackMax\"}\n  ],\n  \"encoding\": {\n    \"y\": {\n      \"field\": \"Category\",\n      \"type\": \"nominal\",\n      \"sort\": {\"field\": \"Total Sales\", \"order\": \"descending\"},\n      \"axis\": {\n        \"domain\": false,\n        \"ticks\": false,\n        \"grid\": false,\n        \"title\": null,\n        \"labelFont\": \"Segoe UI\",\n        \"labelFontSize\": 20,\n        \"labelFontWeight\": \"bold\",\n        \"labelColor\": \"#0F172A\",\n        \"labelPadding\": 18,\n        \"labelLimit\": 240\n      }\n    }\n  },\n  \"layer\": [\n    {\n      \"mark\": {\n        \"type\": \"bar\",\n        \"cornerRadius\": 12,\n        \"height\": {\"band\": 0.54},\n        \"color\": \"#F1EFE8\",\n        \"tooltip\": false\n      },\n      \"encoding\": {\n        \"x\": {\"field\": \"TrackMax\", \"type\": \"quantitative\", \"axis\": null}\n      }\n    },\n    {\n      \"params\": [\n        {\"name\": \"hover\", \"select\": {\"type\": \"point\", \"on\": \"mouseover\", \"clear\": \"mouseout\"}}\n      ],\n      \"mark\": {\n        \"type\": \"bar\",\n        \"cornerRadius\": 12,\n        \"height\": {\"band\": 0.54},\n        \"cursor\": \"pointer\"\n      },\n      \"encoding\": {\n        \"x\": {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"axis\": null},\n        \"color\": {\n          \"condition\": {\"param\": \"hover\", \"empty\": false, \"value\": \"#115E59\"},\n          \"value\": \"#0F766E\"\n        },\n        \"opacity\": {\n          \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.3},\n          \"value\": 1\n        },\n        \"tooltip\": [\n          {\"field\": \"Category\", \"type\": \"nominal\"},\n          {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"format\": \"$,.0f\"}\n        ]\n      }\n    },\n    {\n      \"mark\": {\n        \"type\": \"text\",\n        \"align\": \"left\",\n        \"baseline\": \"middle\",\n        \"dx\": 16,\n        \"font\": \"Segoe UI\",\n        \"fontSize\": 19,\n        \"fontWeight\": \"bold\",\n        \"color\": \"#0F172A\"\n      },\n      \"encoding\": {\n        \"x\": {\"field\": \"Total Sales\", \"type\": \"quantitative\"},\n        \"text\": {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"format\": \"$,.0f\"},\n        \"opacity\": {\n          \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35},\n          \"value\": 1\n        }\n      }\n    }\n  ],\n  \"config\": {\"view\": {\"stroke\": \"transparent\"}}\n}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableContextMenuSelector": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableHighlight": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "enableSelection": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "selectionMaxDataPoints": {
+              "expr": {
+                "Literal": {
+                  "Value": "50D"
+                }
+              }
+            },
+            "selectionMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'simple'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.3'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "supportFieldConfiguration": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"Total Sales\":{\"highlight\":true,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false}}'"
+                }
+              }
+            },
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "472D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1021D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

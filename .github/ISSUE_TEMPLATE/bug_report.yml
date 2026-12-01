@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a problem with the Power BI project, report, or documentation.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please avoid sharing credentials, private datasets, or sensitive report exports.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the unexpected result.
+      placeholder: What did you see?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include the report page and filters in use, if relevant.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Power BI Desktop version, operating system, or browser.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add screenshots or other non-sensitive details.

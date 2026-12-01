@@ -1,0 +1,291 @@
+table Fact_Orders
+	lineageTag: 40e2cafb-f397-4477-a70c-f43dd7300e6a
+
+	column 'Order ID'
+		dataType: string
+		isHidden
+		lineageTag: f44f0a71-2baf-407a-936d-70aaa17f0dcc
+		summarizeBy: none
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: d20e68b8-11b4-4bcc-9b24-99a403e4a606
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Ship Date'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: f01c32cc-6d65-439a-a6ff-137b807a2b71
+		summarizeBy: none
+		sourceColumn: Ship Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ship Mode'
+		dataType: string
+		lineageTag: 3178993f-d54e-4696-968c-c09d9daf62f4
+		summarizeBy: none
+		sourceColumn: Ship Mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer ID'
+		dataType: string
+		isHidden
+		lineageTag: 0824d12d-bc2d-420a-a4e9-b158381b17af
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Name'
+		dataType: string
+		isHidden
+		lineageTag: bcb18ed9-a0ba-4650-814a-e99b1dfdedec
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		isHidden
+		lineageTag: 653306c6-38f9-4ca1-bb55-b563ba4bda99
+		summarizeBy: none
+		sourceColumn: Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		isHidden
+		lineageTag: 4296968d-8ac7-44e8-a732-3168e6890388
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		isHidden
+		lineageTag: 2c7e1eac-cbbd-400b-890e-220765797f28
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		isHidden
+		lineageTag: 326a1fb9-ca17-4a08-bd65-2bd7ac467da7
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Postal Code'
+		dataType: string
+		isHidden
+		lineageTag: 32ee98d5-287d-4c2c-99b1-dcc915239b3a
+		summarizeBy: none
+		sourceColumn: Postal Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		isHidden
+		lineageTag: 4a0d6105-2e49-4f54-b400-1d68adeb05b3
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product ID'
+		dataType: string
+		isHidden
+		lineageTag: b83a35f7-b205-4b0b-9e5a-fd5d1c88fb45
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		isHidden
+		lineageTag: 58dc3b9b-ec41-4de9-97be-e61e9b35c42e
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sub-Category
+		dataType: string
+		isHidden
+		lineageTag: df72b56b-8e30-423b-8661-435246509170
+		summarizeBy: none
+		sourceColumn: Sub-Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		isHidden
+		lineageTag: cc770ca2-15ee-4543-816b-73268940b33e
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales
+		dataType: decimal
+		formatString: $#,0.00;($#,0.00);-
+		lineageTag: 558afe1d-9469-42f4-b26c-8a72766f70e7
+		summarizeBy: sum
+		sourceColumn: Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 369b704c-871b-4357-9e8d-538dcc244251
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 51dabbc2-2e5c-47c7-bfce-003d15319a7c
+		summarizeBy: average
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Profit
+		dataType: decimal
+		formatString: $#,0.00;($#,0.00);-
+		lineageTag: cd65d0bb-8ece-43cb-9b4c-342c413cabb9
+		summarizeBy: sum
+		sourceColumn: Profit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b818a854-028f-480a-87e8-a2b8b38c1668
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 16222e86-25f3-4c5e-ba64-171fed831c8a
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	column 'Month Name'
+		dataType: string
+		isHidden
+		lineageTag: 373a05de-b534-4ef5-9ad3-b3b89e2a66e3
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Number'
+
+	/// Foreign key to Customer[CustomerKey].
+	column CustomerKey = [Customer ID]
+		dataType: string
+		isHidden
+		lineageTag: 23d55a37-5c30-43d6-a210-f57767b6161f
+		summarizeBy: none
+
+	/// Composite foreign key preserving distinct Product ID and Product Name combinations.
+	column ProductKey = COMBINEVALUES("|", [Product ID], [Product Name])
+		dataType: string
+		isHidden
+		lineageTag: 86fc5402-2aba-41a4-a8f0-4fd2b3e264c6
+		summarizeBy: none
+
+	/// Composite foreign key to Geography[GeographyKey].
+	column GeographyKey = COMBINEVALUES("|", [Country], [Region], [State], [City], [Postal Code])
+		dataType: string
+		isHidden
+		lineageTag: 5442843a-68f4-4919-b626-c107b0050759
+		summarizeBy: none
+
+	column 'Discount Tier' =
+			
+			SWITCH(
+			    TRUE(),
+			    'Fact_Orders'[Discount] = 0, "0% (Full Price)",
+			    'Fact_Orders'[Discount] <= 0.15, "1%–15%",
+			    'Fact_Orders'[Discount] <= 0.20, "16%–20%",
+			    'Fact_Orders'[Discount] <= 0.40, "21%–40%",
+			    "41%+ (Deep Cut)"
+			)
+		lineageTag: 4ef76477-95b4-4222-95cb-0b15a0d3afa1
+		summarizeBy: none
+		sortByColumn: 'Discount Tier Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount Tier Sort' =
+			
+			SWITCH(
+			    TRUE(),
+			    'Fact_Orders'[Discount] = 0, 1,
+			    'Fact_Orders'[Discount] <= 0.15, 2,
+			    'Fact_Orders'[Discount] <= 0.20, 3,
+			    'Fact_Orders'[Discount] <= 0.40, 4,
+			    5
+			)
+		formatString: 0
+		lineageTag: ad029389-0819-4052-b7b2-745ac8992653
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition 'Superstore DB' = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("D:\\courses\\Data Analysis 26-27\\Power BI Course R1\\Lec 1\\Mini Demo\\Sample - Superstore.csv"), [Delimiter = ",", Columns = 21, Encoding = 1252, QuoteStyle = QuoteStyle.Csv]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Row ID", Int64.Type}, {"Order ID", type text}, {"Order Date", type date}, {"Ship Date", type date}, {"Ship Mode", type text}, {"Customer ID", type text}, {"Customer Name", type text}, {"Segment", type text}, {"Country", type text}, {"City", type text}, {"State", type text}, {"Postal Code", type text}, {"Region", type text}, {"Product ID", type text}, {"Category", type text}, {"Sub-Category", type text}, {"Product Name", type text}, {"Sales", Currency.Type}, {"Quantity", Int64.Type}, {"Discount", type number}, {"Profit", Currency.Type}}, "en-US"),
+				  #"Removed columns" = Table.RemoveColumns(#"Changed column type", {"Row ID"}),
+				  #"Added Year" = Table.AddColumn(#"Removed columns", "Year", each Date.Year([Order Date]), Int64.Type),
+				  #"Added Month Number" = Table.AddColumn(#"Added Year", "Month Number", each Date.Month([Order Date]), Int64.Type),
+				  #"Added Month Name" = Table.AddColumn(#"Added Month Number", "Month Name", each Date.ToText([Order Date], "MMM", "en-US"), type text)
+				in
+				  #"Added Month Name"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,23 @@
+relationship OrdersToProduct
+	fromColumn: Fact_Orders.ProductKey
+	toColumn: Dim_Product.ProductKey
+
+relationship OrdersToCustomer
+	fromColumn: Fact_Orders.CustomerKey
+	toColumn: Dim_Customer.CustomerKey
+
+relationship OrdersToGeography
+	fromColumn: Fact_Orders.GeographyKey
+	toColumn: Dim_Geography.GeographyKey
+
+relationship OrdersToDate
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Orders.'Order Date'
+	toColumn: Dim_Date.Date
+
+relationship FactToDateShipDate
+	isActive: false
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Orders.'Ship Date'
+	toColumn: Dim_Date.Date
+

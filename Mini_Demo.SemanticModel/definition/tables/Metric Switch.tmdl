@@ -1,0 +1,49 @@
+table 'Metric Switch'
+	lineageTag: c66f5248-2bd0-4463-9bdb-c6f15696f2e6
+
+	column 'Metric Switch'
+		lineageTag: f780244a-53d6-4de7-b8ce-b31037c6b053
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Switch Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Switch Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Switch Fields'
+		isHidden
+		lineageTag: 1a21f9f7-d186-4675-b7e2-b8fd4f4b62af
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Switch Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Switch Order'
+		isHidden
+		formatString: 0
+		lineageTag: ae7c1271-7806-4dd5-ac43-817b83799084
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Metric Switch' = calculated
+		mode: import
+		source =
+				{
+				    ("Total Sales", NAMEOF('_Measures'[Total Sales]), 0),
+				    ("Total Profit", NAMEOF('_Measures'[Total Profit]), 1),
+				    ("Orders", NAMEOF('_Measures'[Orders]), 2)
+				}
+
+	annotation PBI_Id = ea7b440e882f4582a78cbcf172a6a800
+

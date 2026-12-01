@@ -1,0 +1,245 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1bbbcf98c0ebfca232b7",
+  "position": {
+    "x": 2196,
+    "y": 748,
+    "z": 13750,
+    "height": 508,
+    "width": 1572,
+    "tabOrder": 6009
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Orders"
+                    }
+                  },
+                  "Property": "Discount Tier"
+                }
+              },
+              "queryRef": "Fact_Orders.Discount Tier",
+              "nativeQueryRef": "Discount Tier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fact_Orders"
+                    }
+                  },
+                  "Property": "Discount Tier Sort"
+                }
+              },
+              "queryRef": "Fact_Orders.Discount Tier Sort",
+              "nativeQueryRef": "Discount Tier Sort"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Profit"
+                }
+              },
+              "queryRef": "_Measures.Total Profit",
+              "nativeQueryRef": "Total Profit"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Profit Margin %"
+                }
+              },
+              "queryRef": "_Measures.Profit Margin %",
+              "nativeQueryRef": "Profit Margin %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Orders"
+                }
+              },
+              "queryRef": "_Measures.Orders",
+              "nativeQueryRef": "Orders"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\r\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\r\n  \"width\": \"container\",\r\n  \"height\": \"container\",\r\n  \"autosize\": {\"type\": \"fit\", \"contains\": \"padding\"},\r\n  \"padding\": {\"left\": 14, \"right\": 20, \"top\": 12, \"bottom\": 8},\r\n  \"background\": \"transparent\",\r\n  \"data\": {\"name\": \"dataset\"},\r\n  \"transform\": [\r\n    {\"calculate\": \"datum[''Profit Margin %''] >= 0 ? ''Profitable'' : ''Loss-Making''\", \"as\": \"ProfitSign\"},\r\n    {\"calculate\": \"format(datum[''Profit Margin %''], ''.1%'') + '' margin''\", \"as\": \"MarginHeadline\"},\r\n    {\r\n      \"calculate\": \"(datum[''Total Profit''] >= 0 ? ''+$'' : ''-$'') + format(abs(datum[''Total Profit'']) / 1000, ''.1f'') + ''K  ·  '' + format(datum[''Orders''], '',.0f'') + '' orders''\",\r\n      \"as\": \"ProfitSub\"\r\n    },\r\n    {\r\n      \"joinaggregate\": [\r\n        {\"op\": \"max\", \"field\": \"Profit Margin %\", \"as\": \"RawMaxM\"},\r\n        {\"op\": \"min\", \"field\": \"Profit Margin %\", \"as\": \"RawMinM\"},\r\n        {\"op\": \"min\", \"field\": \"Discount Tier Sort\", \"as\": \"FirstSort\"}\r\n      ]\r\n    },\r\n    {\"calculate\": \"max(datum.RawMaxM * 1.34, 0.38)\", \"as\": \"TopBound\"},\r\n    {\"calculate\": \"min(datum.RawMinM * 1.16, -0.25)\", \"as\": \"BotBound\"},\r\n    {\"calculate\": \"0\", \"as\": \"ZeroM\"},\r\n    {\r\n      \"calculate\": \"datum[''Profit Margin %''] < 0 && datum[''Profit Margin %''] <= datum.RawMinM + 0.0001 ? 1 : 0\",\r\n      \"as\": \"IsBottomPoint\"\r\n    }\r\n  ],\r\n  \"encoding\": {\r\n    \"x\": {\r\n      \"field\": \"Discount Tier\",\r\n      \"type\": \"nominal\",\r\n      \"sort\": {\"field\": \"Discount Tier Sort\", \"order\": \"ascending\"},\r\n      \"scale\": {\"padding\": 0.35},\r\n      \"axis\": {\r\n        \"domain\": true,\r\n        \"domainColor\": \"#CBD5E1\",\r\n        \"ticks\": false,\r\n        \"grid\": false,\r\n        \"title\": null,\r\n        \"labelAngle\": 0,\r\n        \"labelFont\": \"Segoe UI\",\r\n        \"labelFontSize\": 17,\r\n        \"labelFontWeight\": \"bold\",\r\n        \"labelColor\": \"#0F172A\",\r\n        \"labelPadding\": 14\r\n      }\r\n    }\r\n  },\r\n  \"layer\": [\r\n    {\r\n      \"transform\": [{\"filter\": \"datum[''Discount Tier Sort''] == datum.FirstSort\"}],\r\n      \"mark\": {\"type\": \"rect\", \"color\": \"#0F766E\", \"opacity\": 0.045},\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"ZeroM\", \"type\": \"quantitative\"},\r\n        \"y2\": {\"field\": \"TopBound\"}\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum[''Discount Tier Sort''] == datum.FirstSort\"}],\r\n      \"mark\": {\"type\": \"rect\", \"color\": \"#C2410C\", \"opacity\": 0.055},\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"BotBound\", \"type\": \"quantitative\"},\r\n        \"y2\": {\"field\": \"ZeroM\"}\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum[''Discount Tier Sort''] == datum.FirstSort\"}],\r\n      \"mark\": {\r\n        \"type\": \"rule\",\r\n        \"color\": \"#64748B\",\r\n        \"strokeWidth\": 2,\r\n        \"strokeDash\": [6, 4]\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"ZeroM\", \"type\": \"quantitative\"}\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum[''Discount Tier Sort''] == datum.FirstSort\"}],\r\n      \"mark\": {\r\n        \"type\": \"text\",\r\n        \"align\": \"left\",\r\n        \"baseline\": \"bottom\",\r\n        \"dx\": 8,\r\n        \"dy\": -8,\r\n        \"font\": \"Segoe UI\",\r\n        \"fontSize\": 15,\r\n        \"fontWeight\": \"bold\",\r\n        \"color\": \"#475569\"\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"ZeroM\", \"type\": \"quantitative\"},\r\n        \"text\": {\"value\": \"0% Break-Even Threshold (Safe Zone Above  ·  Value Destruction Below)\"}\r\n      }\r\n    },\r\n    {\r\n      \"mark\": {\r\n        \"type\": \"line\",\r\n        \"color\": \"#334155\",\r\n        \"strokeWidth\": 3.5\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\r\n          \"field\": \"Profit Margin %\",\r\n          \"type\": \"quantitative\",\r\n          \"axis\": {\r\n            \"domain\": false,\r\n            \"ticks\": false,\r\n            \"grid\": true,\r\n            \"gridColor\": \"#E2E8F0\",\r\n            \"gridDash\": [3, 3],\r\n            \"title\": \"Operating Profit Margin %\",\r\n            \"titleFont\": \"Segoe UI\",\r\n            \"titleFontSize\": 15,\r\n            \"titleColor\": \"#64748B\",\r\n            \"titlePadding\": 12,\r\n            \"labelFont\": \"Segoe UI\",\r\n            \"labelFontSize\": 15,\r\n            \"labelColor\": \"#64748B\",\r\n            \"format\": \".0%\"\r\n          }\r\n        }\r\n      }\r\n    },\r\n    {\r\n      \"params\": [\r\n        {\"name\": \"hover\", \"select\": {\"type\": \"point\", \"on\": \"mouseover\", \"clear\": \"mouseout\"}}\r\n      ],\r\n      \"mark\": {\r\n        \"type\": \"circle\",\r\n        \"stroke\": \"#FFFFFF\",\r\n        \"strokeWidth\": 3,\r\n        \"cursor\": \"pointer\"\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"Profit Margin %\", \"type\": \"quantitative\"},\r\n        \"size\": {\r\n          \"field\": \"Orders\",\r\n          \"type\": \"quantitative\",\r\n          \"scale\": {\"range\": [280, 1150]},\r\n          \"legend\": null\r\n        },\r\n        \"color\": {\r\n          \"condition\": {\"param\": \"hover\", \"empty\": false, \"value\": \"#0F172A\"},\r\n          \"field\": \"ProfitSign\",\r\n          \"type\": \"nominal\",\r\n          \"scale\": {\"domain\": [\"Profitable\", \"Loss-Making\"], \"range\": [\"#0F766E\", \"#C2410C\"]},\r\n          \"legend\": null\r\n        },\r\n        \"opacity\": {\r\n          \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.25},\r\n          \"value\": 1\r\n        },\r\n        \"tooltip\": [\r\n          {\"field\": \"Discount Tier\", \"type\": \"nominal\"},\r\n          {\"field\": \"Profit Margin %\", \"type\": \"quantitative\", \"format\": \".1%\"},\r\n          {\"field\": \"Total Profit\", \"type\": \"quantitative\", \"format\": \"$,.0f\"},\r\n          {\"field\": \"Orders\", \"type\": \"quantitative\", \"format\": \",.0f\"}\r\n        ]\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum[''Profit Margin %''] >= 0\"}],\r\n      \"mark\": {\r\n        \"type\": \"text\",\r\n        \"align\": \"center\",\r\n        \"baseline\": \"bottom\",\r\n        \"dy\": -38,\r\n        \"font\": \"Segoe UI\",\r\n        \"fontSize\": 17,\r\n        \"fontWeight\": \"bold\",\r\n        \"color\": \"#0F766E\"\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"Profit Margin %\", \"type\": \"quantitative\"},\r\n        \"text\": {\"field\": \"MarginHeadline\", \"type\": \"nominal\"},\r\n        \"opacity\": {\"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35}, \"value\": 1}\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum[''Profit Margin %''] >= 0\"}],\r\n      \"mark\": {\r\n        \"type\": \"text\",\r\n        \"align\": \"center\",\r\n        \"baseline\": \"bottom\",\r\n        \"dy\": -20,\r\n        \"font\": \"Segoe UI\",\r\n        \"fontSize\": 14,\r\n        \"fontWeight\": 600,\r\n        \"color\": \"#475569\"\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"Profit Margin %\", \"type\": \"quantitative\"},\r\n        \"text\": {\"field\": \"ProfitSub\", \"type\": \"nominal\"},\r\n        \"opacity\": {\"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35}, \"value\": 1}\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum[''Profit Margin %''] < 0 && datum.IsBottomPoint == 0\"}],\r\n      \"mark\": {\r\n        \"type\": \"text\",\r\n        \"align\": \"center\",\r\n        \"baseline\": \"top\",\r\n        \"dy\": 20,\r\n        \"font\": \"Segoe UI\",\r\n        \"fontSize\": 17,\r\n        \"fontWeight\": \"bold\",\r\n        \"color\": \"#C2410C\"\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"Profit Margin %\", \"type\": \"quantitative\"},\r\n        \"text\": {\"field\": \"MarginHeadline\", \"type\": \"nominal\"},\r\n        \"opacity\": {\"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35}, \"value\": 1}\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum[''Profit Margin %''] < 0 && datum.IsBottomPoint == 0\"}],\r\n      \"mark\": {\r\n        \"type\": \"text\",\r\n        \"align\": \"center\",\r\n        \"baseline\": \"top\",\r\n        \"dy\": 39,\r\n        \"font\": \"Segoe UI\",\r\n        \"fontSize\": 14,\r\n        \"fontWeight\": 600,\r\n        \"color\": \"#475569\"\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"Profit Margin %\", \"type\": \"quantitative\"},\r\n        \"text\": {\"field\": \"ProfitSub\", \"type\": \"nominal\"},\r\n        \"opacity\": {\"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35}, \"value\": 1}\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum.IsBottomPoint == 1\"}],\r\n      \"mark\": {\r\n        \"type\": \"text\",\r\n        \"align\": \"right\",\r\n        \"baseline\": \"middle\",\r\n        \"dx\": -24,\r\n        \"dy\": -9,\r\n        \"font\": \"Segoe UI\",\r\n        \"fontSize\": 17,\r\n        \"fontWeight\": \"bold\",\r\n        \"color\": \"#C2410C\"\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"Profit Margin %\", \"type\": \"quantitative\"},\r\n        \"text\": {\"field\": \"MarginHeadline\", \"type\": \"nominal\"},\r\n        \"opacity\": {\"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35}, \"value\": 1}\r\n      }\r\n    },\r\n    {\r\n      \"transform\": [{\"filter\": \"datum.IsBottomPoint == 1\"}],\r\n      \"mark\": {\r\n        \"type\": \"text\",\r\n        \"align\": \"right\",\r\n        \"baseline\": \"middle\",\r\n        \"dx\": -24,\r\n        \"dy\": 10,\r\n        \"font\": \"Segoe UI\",\r\n        \"fontSize\": 14,\r\n        \"fontWeight\": 600,\r\n        \"color\": \"#475569\"\r\n      },\r\n      \"encoding\": {\r\n        \"y\": {\"field\": \"Profit Margin %\", \"type\": \"quantitative\"},\r\n        \"text\": {\"field\": \"ProfitSub\", \"type\": \"nominal\"},\r\n        \"opacity\": {\"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35}, \"value\": 1}\r\n      }\r\n    }\r\n  ],\r\n  \"config\": {\"view\": {\"stroke\": \"transparent\"}}\r\n}'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.3'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "supportFieldConfiguration": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"Discount Tier\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Discount Tier Sort\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Total Profit\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":true,\"formatted\":true,\"names\":false},\"Profit Margin %\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":true,\"formatted\":true,\"names\":false},\"Orders\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":true,\"formatted\":true,\"names\":false}}'"
+                }
+              }
+            },
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "508D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1572D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

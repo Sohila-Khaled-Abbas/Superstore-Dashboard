@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect width="1920" height="1080" fill="#F7F5F0"/>
+  <g fill="#0F766E" opacity=".09">
+    <circle cx="300" cy="240" r="105">
+      <animate attributeName="cy" values="240;205;240" dur="38s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="300;340;300" dur="52s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="1590" cy="760" r="150">
+      <animate attributeName="cy" values="760;805;760" dur="47s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="1590;1545;1590" dur="55s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g fill="#C2410C" opacity=".08">
+    <circle cx="1480" cy="245" r="76">
+      <animate attributeName="cy" values="245;280;245" dur="42s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="1480;1515;1480" dur="50s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="490" cy="850" r="58">
+      <animate attributeName="cy" values="850;815;850" dur="44s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <path d="M90 760 C300 720 380 795 570 690 S880 640 1050 700 1330 570 1510 610 1740 510 1840 460"
+        fill="none" stroke="#0F766E" stroke-width="5" opacity=".09" stroke-linecap="round">
+    <animate attributeName="stroke-dasharray" values="20 38;58 38;20 38" dur="32s" repeatCount="indefinite"/>
+    <animate attributeName="stroke-dashoffset" values="0;-400;0" dur="64s" repeatCount="indefinite"/>
+  </path>
+  <path d="M120 790 C330 750 410 825 600 720 S910 670 1080 730 1360 600 1540 640 1770 540 1870 490"
+        fill="none" stroke="#C2410C" stroke-width="2" opacity=".07" stroke-linecap="round"/>
+</svg>

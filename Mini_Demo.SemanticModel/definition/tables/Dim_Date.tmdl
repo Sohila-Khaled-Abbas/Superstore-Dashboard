@@ -1,0 +1,71 @@
+/// Calendar table spanning the Order Date range, with standard reporting attributes.
+table Dim_Date
+	lineageTag: 8629cc66-855d-410e-9516-814721fda14a
+	dataCategory: Time
+
+	column Date
+		isUnique
+		isKey
+		formatString: Short Date
+		lineageTag: 75ba5d12-76da-4926-b8fc-3f01151e3905
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		formatString: 0
+		lineageTag: eb282f77-66d3-4db1-b7a8-433827b10dde
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column Quarter
+		lineageTag: 40a5741d-701b-4b5a-b1dd-5186b84540ea
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: 61761db3-1de8-4430-9cea-22cfe6ae78c1
+		summarizeBy: none
+		sourceColumn: [MonthNumber]
+
+	column 'Month Name'
+		lineageTag: 6a4a9a91-9505-410a-a7ec-773f6a97f499
+		summarizeBy: none
+		sourceColumn: [MonthName]
+		sortByColumn: 'Month Number'
+
+	column Year-Month
+		lineageTag: 72842218-1b48-46c6-b3c1-7ee87f40fc19
+		summarizeBy: none
+		sourceColumn: [YearMonth]
+		sortByColumn: 'Year-Month Sort'
+
+	column 'Year-Month Sort'
+		isHidden
+		formatString: 0
+		lineageTag: b0090ac5-54a6-467b-b9df-5dcb90841996
+		summarizeBy: none
+		sourceColumn: [YearMonthSort]
+
+	/// Full weekday name for the calendar date.
+	column 'Day Name' = FORMAT('Dim_Date'[Date], "dddd")
+		dataType: string
+		lineageTag: 51ac843f-77ef-410c-ab3d-40c006cea94f
+		summarizeBy: none
+
+	column 'Month Start' = DATE('Dim_Date'[Year], 'Dim_Date'[Month Number], 1)
+		formatString: MMM yyyy
+		lineageTag: 8ac3b14a-096e-4963-b452-e2caa7b40866
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition Date = calculated
+		mode: import
+		source = ADDCOLUMNS(CALENDAR(MINX(ALL('Fact_Orders'), 'Fact_Orders'[Order Date]), MAXX(ALL('Fact_Orders'), 'Fact_Orders'[Order Date])), "Year", YEAR([Date]), "Quarter", "Q" & FORMAT([Date], "Q"), "MonthNumber", MONTH([Date]), "MonthName", FORMAT([Date], "MMMM"), "YearMonth", FORMAT([Date], "yyyy-MM"), "YearMonthSort", YEAR([Date]) * 100 + MONTH([Date]))
+

@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-AE
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Fact_Orders","Last_Refresh"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table Fact_Orders
+ref table Dim_Product
+ref table Dim_Customer
+ref table Dim_Geography
+ref table Dim_Date
+ref table _Measures
+ref table Last_Refresh
+ref table 'Metric Switch'
+
+ref cultureInfo en-US
+

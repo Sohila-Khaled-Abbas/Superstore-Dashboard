@@ -1,0 +1,45 @@
+/// Geography dimension derived from Orders at Country, Region, State, City, and Postal Code grain.
+table Dim_Geography
+	lineageTag: d159f867-d835-4d51-b6a0-7a142a1bb505
+
+	column GeographyKey
+		isHidden
+		isUnique
+		isKey
+		lineageTag: 9a5baf9b-2453-4d36-bfee-6bcb26cbc90f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [GeographyKey]
+
+	column Country
+		lineageTag: 02115251-e8f6-4e1d-a5b6-c5b5b86b4e4c
+		dataCategory: Country
+		isNameInferred
+		sourceColumn: [Country]
+
+	column Region
+		lineageTag: bf88def7-c54b-441c-b207-647e08f8ac99
+		isNameInferred
+		sourceColumn: [Region]
+
+	column State
+		lineageTag: 556b28a0-6085-476a-b797-5352e4a794e2
+		dataCategory: StateOrProvince
+		isNameInferred
+		sourceColumn: [State]
+
+	column City
+		lineageTag: 3b6095bd-b516-426c-a75e-3ccebd796d52
+		dataCategory: City
+		isNameInferred
+		sourceColumn: [City]
+
+	column 'Postal Code'
+		lineageTag: 94e5f68f-bec4-4078-aca6-9d3c8a904419
+		dataCategory: PostalCode
+		sourceColumn: [PostalCode]
+
+	partition Geography = calculated
+		mode: import
+		source = DISTINCT(SELECTCOLUMNS('Fact_Orders', "GeographyKey", COMBINEVALUES("|", 'Fact_Orders'[Country], 'Fact_Orders'[Region], 'Fact_Orders'[State], 'Fact_Orders'[City], 'Fact_Orders'[Postal Code]), "Country", 'Fact_Orders'[Country], "Region", 'Fact_Orders'[Region], "State", 'Fact_Orders'[State], "City", 'Fact_Orders'[City], "PostalCode", 'Fact_Orders'[Postal Code]))
+

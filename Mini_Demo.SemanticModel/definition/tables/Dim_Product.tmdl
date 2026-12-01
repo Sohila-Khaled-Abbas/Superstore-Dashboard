@@ -1,0 +1,36 @@
+/// Product dimension derived from Orders using composite ProductID and ProductName key.
+table Dim_Product
+	lineageTag: 33f4bbdd-6a07-42a1-bac2-8a9e75d64fcd
+
+	column ProductKey
+		isHidden
+		isUnique
+		isKey
+		lineageTag: 9132ce0b-1d33-4825-b16a-ec241e2f60a5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ProductKey]
+
+	column 'Product ID'
+		isHidden
+		lineageTag: c170ec83-c8a4-4a42-95fa-61f24e0d3503
+		summarizeBy: none
+		sourceColumn: [ProductID]
+
+	column 'Product Name'
+		lineageTag: eb773e1e-94b0-4b2e-8b5e-38f037e6ebbc
+		sourceColumn: [ProductName]
+
+	column Category
+		lineageTag: 2f097e02-ef7a-4fd3-af7f-e81cf50c3ba0
+		isNameInferred
+		sourceColumn: [Category]
+
+	column Sub-Category
+		lineageTag: abdb2422-23d9-491c-b84f-8bb1983ab43e
+		sourceColumn: [SubCategory]
+
+	partition Product = calculated
+		mode: import
+		source = DISTINCT(SELECTCOLUMNS('Fact_Orders', "ProductKey", COMBINEVALUES("|", 'Fact_Orders'[Product ID], 'Fact_Orders'[Product Name]), "ProductID", 'Fact_Orders'[Product ID], "ProductName", 'Fact_Orders'[Product Name], "Category", 'Fact_Orders'[Category], "SubCategory", 'Fact_Orders'[Sub-Category]))
+

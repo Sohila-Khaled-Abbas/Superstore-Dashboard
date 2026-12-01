@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "2caddefc64f6be13fbe7",
+  "position": {
+    "x": 72,
+    "y": 192,
+    "z": 14000,
+    "height": 1140,
+    "width": 3720,
+    "tabOrder": 12001
+  },
+  "visualGroup": {
+    "displayName": "Filters Drawer Group",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

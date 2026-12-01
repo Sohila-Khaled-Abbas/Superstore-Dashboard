@@ -1,0 +1,32 @@
+// Suggestions only. These measures are not imported into the semantic model.
+// Add them manually only if dynamic visual titles are desired.
+
+Title - Top Category =
+VAR _top =
+    TOPN(1, VALUES('Dim_Product'[Category]), [Total Sales], DESC)
+RETURN
+    CONCATENATEX(_top, 'Dim_Product'[Category], ", ") & " leads sales"
+
+Title - Top State =
+VAR _top =
+    TOPN(1, VALUES('Dim_Geography'[State]), [Total Sales], DESC)
+RETURN
+    CONCATENATEX(_top, 'Dim_Geography'[State], ", ") & " leads state sales"
+
+Title - Top Product by Profit =
+VAR _top =
+    TOPN(1, VALUES('Dim_Product'[Product Name]), [Total Profit], DESC)
+RETURN
+    CONCATENATEX(_top, 'Dim_Product'[Product Name], ", ") & " leads product profit"
+
+Title - Top Customer =
+VAR _top =
+    TOPN(1, VALUES('Dim_Customer'[Customer Name]), [Total Sales], DESC)
+RETURN
+    CONCATENATEX(_top, 'Dim_Customer'[Customer Name], ", ") & " leads customer sales"
+
+Title - Top Region =
+VAR _top =
+    TOPN(1, VALUES('Dim_Geography'[Region]), [Total Sales], DESC)
+RETURN
+    CONCATENATEX(_top, 'Dim_Geography'[Region], ", ") & " leads regional sales"

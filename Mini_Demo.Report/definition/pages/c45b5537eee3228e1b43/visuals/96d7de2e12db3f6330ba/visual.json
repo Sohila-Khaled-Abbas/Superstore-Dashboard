@@ -1,0 +1,366 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "96d7de2e12db3f6330ba",
+  "position": {
+    "x": 1645,
+    "y": 1524,
+    "z": 19000,
+    "height": 472,
+    "width": 1022,
+    "tabOrder": 19001
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Geography"
+                    }
+                  },
+                  "Property": "State"
+                }
+              },
+              "queryRef": "Dim_Geography.State",
+              "nativeQueryRef": "State"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Sales"
+                }
+              },
+              "queryRef": "_Measures.Total Sales",
+              "nativeQueryRef": "Total Sales"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Dim_Geography"
+                  }
+                },
+                "Property": "State"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\r\n  \"$schema\": \"https://vega.github.io/schema/vega-lite/v5.json\",\r\n  \"background\": \"transparent\",\r\n  \"padding\": {\"left\": 8, \"right\": 24, \"top\": 10, \"bottom\": 10},\r\n  \"data\": {\"name\": \"dataset\"},\r\n  \"transform\": [\r\n    {\"joinaggregate\": [{\"op\": \"max\", \"field\": \"Total Sales\", \"as\": \"MaxSales\"}]},\r\n    {\"calculate\": \"datum.MaxSales * 1.24\", \"as\": \"TrackMax\"}\r\n  ],\r\n  \"encoding\": {\r\n    \"y\": {\r\n      \"field\": \"State\",\r\n      \"type\": \"nominal\",\r\n      \"sort\": {\"field\": \"Total Sales\", \"order\": \"descending\"},\r\n      \"axis\": {\r\n        \"domain\": false,\r\n        \"ticks\": false,\r\n        \"grid\": false,\r\n        \"title\": null,\r\n        \"labelFont\": \"Segoe UI\",\r\n        \"labelFontSize\": 19,\r\n        \"labelFontWeight\": 600,\r\n        \"labelColor\": \"#0F172A\",\r\n        \"labelPadding\": 16,\r\n        \"labelLimit\": 220\r\n      }\r\n    }\r\n  },\r\n  \"layer\": [\r\n    {\r\n      \"mark\": {\r\n        \"type\": \"bar\",\r\n        \"cornerRadius\": 11,\r\n        \"height\": {\"band\": 0.56},\r\n        \"color\": \"#F1EFE8\",\r\n        \"tooltip\": false\r\n      },\r\n      \"encoding\": {\r\n        \"x\": {\"field\": \"TrackMax\", \"type\": \"quantitative\", \"axis\": null}\r\n      }\r\n    },\r\n    {\r\n      \"params\": [\r\n        {\"name\": \"hover\", \"select\": {\"type\": \"point\", \"on\": \"mouseover\", \"clear\": \"mouseout\"}}\r\n      ],\r\n      \"mark\": {\r\n        \"type\": \"bar\",\r\n        \"cornerRadius\": 11,\r\n        \"height\": {\"band\": 0.56},\r\n        \"cursor\": \"pointer\"\r\n      },\r\n      \"encoding\": {\r\n        \"x\": {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"axis\": null},\r\n        \"color\": {\r\n          \"condition\": {\"param\": \"hover\", \"empty\": false, \"value\": \"#115E59\"},\r\n          \"field\": \"Total Sales\",\r\n          \"type\": \"quantitative\",\r\n          \"scale\": {\"range\": [\"#5EEAD4\", \"#0F766E\"]},\r\n          \"legend\": null\r\n        },\r\n        \"opacity\": {\r\n          \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.3},\r\n          \"value\": 1\r\n        },\r\n        \"tooltip\": [\r\n          {\"field\": \"State\", \"type\": \"nominal\"},\r\n          {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"format\": \"$,.0f\"}\r\n        ]\r\n      }\r\n    },\r\n    {\r\n      \"mark\": {\r\n        \"type\": \"text\",\r\n        \"align\": \"left\",\r\n        \"baseline\": \"middle\",\r\n        \"dx\": 14,\r\n        \"font\": \"Segoe UI\",\r\n        \"fontSize\": 18,\r\n        \"fontWeight\": \"bold\",\r\n        \"color\": \"#0F172A\"\r\n      },\r\n      \"encoding\": {\r\n        \"x\": {\"field\": \"Total Sales\", \"type\": \"quantitative\"},\r\n        \"text\": {\"field\": \"Total Sales\", \"type\": \"quantitative\", \"format\": \"$,.0f\"},\r\n        \"opacity\": {\r\n          \"condition\": {\"test\": \"datum.__selected__ == ''off''\", \"value\": 0.35},\r\n          \"value\": 1\r\n        }\r\n      }\r\n    }\r\n  ],\r\n  \"config\": {\"view\": {\"stroke\": \"transparent\"}}\r\n}'"
+                }
+              }
+            },
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'6.4.3'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "stateManagement": [
+        {
+          "properties": {
+            "supportFieldConfiguration": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"State\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":false,\"formatted\":false,\"names\":false},\"Total Sales\":{\"highlight\":false,\"highlightStatus\":false,\"highlightComparator\":false,\"format\":true,\"formatted\":true,\"names\":false}}'"
+                }
+              }
+            },
+            "denebMetaVersion": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2'"
+                }
+              }
+            },
+            "consolidateFieldParameters": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "viewportHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "472D"
+                }
+              }
+            },
+            "viewportWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1022D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "developer": [
+        {
+          "properties": {
+            "version": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2.0.1.0'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "f5aa1dfdb2e810823886",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Geography"
+              }
+            },
+            "Property": "State"
+          }
+        },
+        "type": "TopN",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "subquery",
+              "Expression": {
+                "Subquery": {
+                  "Query": {
+                    "Version": 2,
+                    "From": [
+                      {
+                        "Name": "d",
+                        "Entity": "Dim_Geography",
+                        "Type": 0
+                      },
+                      {
+                        "Name": "_",
+                        "Entity": "_Measures",
+                        "Type": 0
+                      }
+                    ],
+                    "Select": [
+                      {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "d"
+                            }
+                          },
+                          "Property": "State"
+                        },
+                        "Name": "field"
+                      }
+                    ],
+                    "OrderBy": [
+                      {
+                        "Direction": 2,
+                        "Expression": {
+                          "Measure": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "_"
+                              }
+                            },
+                            "Property": "Total Sales"
+                          }
+                        }
+                      }
+                    ],
+                    "Top": 5
+                  }
+                }
+              },
+              "Type": 2
+            },
+            {
+              "Name": "d",
+              "Entity": "Dim_Geography",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "State"
+                      }
+                    }
+                  ],
+                  "Table": {
+                    "SourceRef": {
+                      "Source": "subquery"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "0bd119ca721e677d537f",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Total Sales"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

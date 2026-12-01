@@ -1,0 +1,32 @@
+/// Customer dimension derived from Orders; CustomerID is unique across name and segment.
+table Dim_Customer
+	lineageTag: 0f519c53-8388-4a18-9a00-bcfedca54055
+
+	column CustomerKey
+		isHidden
+		isUnique
+		isKey
+		lineageTag: d78a265c-e12b-4355-9e5a-f254ab752ea9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CustomerKey]
+
+	column 'Customer ID'
+		isHidden
+		lineageTag: bbe021a6-b068-4da1-8a87-cbbeb98fa1ad
+		summarizeBy: none
+		sourceColumn: [CustomerID]
+
+	column 'Customer Name'
+		lineageTag: 4c4c514f-49af-4dd9-b1c2-606ab1b5bf8d
+		sourceColumn: [CustomerName]
+
+	column Segment
+		lineageTag: b9df6f7a-ffe5-4992-b054-91716adbe2d8
+		isNameInferred
+		sourceColumn: [Segment]
+
+	partition Customer = calculated
+		mode: import
+		source = DISTINCT(SELECTCOLUMNS('Fact_Orders', "CustomerKey", 'Fact_Orders'[Customer ID], "CustomerID", 'Fact_Orders'[Customer ID], "CustomerName", 'Fact_Orders'[Customer Name], "Segment", 'Fact_Orders'[Segment]))
+

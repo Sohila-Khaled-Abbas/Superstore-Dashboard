@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=3840, initial-scale=1.0" />
+<title>Superstore Insights — Home Landing Page (4K)</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 3840px;
+    height: 2160px;
+    overflow: hidden;
+    background-color: #F7F5F0;
+    color: #0F172A;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 4K Root Canvas */
+  .canvas {
+    position: relative;
+    width: 3840px;
+    height: 2160px;
+    padding: 56px 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(125deg, #F7F5F0 0%, #F1EFE8 48%, #F7F5F0 100%);
+    background-size: 200% 200%;
+    animation: gradientDrift 22s ease-in-out infinite;
+    overflow: hidden;
+  }
+
+  /* Ambient Animated Background Layer */
+  .bg-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(130px);
+    will-change: transform;
+  }
+
+  .orb-teal {
+    width: 1180px;
+    height: 1180px;
+    top: -260px;
+    right: 240px;
+    background: radial-gradient(circle, rgba(15, 118, 110, 0.14) 0%, rgba(15, 118, 110, 0) 72%);
+    animation: floatOrbA 18s ease-in-out infinite alternate;
+  }
+
+  .orb-copper {
+    width: 980px;
+    height: 980px;
+    bottom: -240px;
+    left: 620px;
+    background: radial-gradient(circle, rgba(194, 65, 12, 0.11) 0%, rgba(194, 65, 12, 0) 72%);
+    animation: floatOrbB 24s ease-in-out infinite alternate;
+  }
+
+  .bg-chart-svg {
+    position: absolute;
+    top: 140px;
+    right: 0;
+    width: 2400px;
+    height: 760px;
+    opacity: 0.55;
+  }
+
+  .chart-stroke {
+    fill: none;
+    stroke: #0F766E;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 2800;
+    stroke-dashoffset: 2800;
+    animation: drawLine 4.2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+  }
+
+  .chart-area {
+    opacity: 0;
+    animation: fadeArea 2s ease-out 1.8s forwards;
+  }
+
+  .chart-pulse-dot {
+    fill: #C2410C;
+    opacity: 0;
+    transform-origin: 2260px 190px;
+    animation: dotAppear 0.6s ease-out 3.6s forwards, dotPulse 3s ease-in-out 4.2s infinite;
+  }
+
+  /* Foreground Layout Wrapper */
+  .shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+  }
+
+  /* 1. Top SaaS Navigation Bar (H: 112px, Y: 56..168) */
+  .topbar {
+    height: 112px;
+    padding: 0 40px;
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(100, 116, 139, 0.18);
+    border-radius: 28px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .brand-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22);
+  }
+
+  .brand-title {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0F172A;
+  }
+
+  .brand-sub {
+    font-size: 22px;
+    font-weight: 500;
+    color: #64748B;
+    padding-left: 24px;
+    border-left: 2px solid rgba(100, 116, 139, 0.25);
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-tab {
+    font-size: 25px;
+    font-weight: 600;
+    color: #475569;
+    padding: 16px 32px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .nav-tab.active {
+    background: rgba(15, 118, 110, 0.12);
+    color: #0F766E;
+    border: 1px solid rgba(15, 118, 110, 0.28);
+  }
+
+  .nav-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #0F766E;
+  }
+
+  /* 2. Hero Section (Y: 216..680, Button Slot locked at Y: 556, H: 96) */
+  .hero {
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 26px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.09);
+    border: 1px solid rgba(15, 118, 110, 0.22);
+    color: #0F766E;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .eyebrow-accent {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #C2410C;
+  }
+
+  .hero-title {
+    font-size: 84px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #0F172A;
+    margin-bottom: 22px;
+  }
+
+  .hero-title span {
+    color: #0F766E;
+  }
+
+  .hero-desc {
+    font-size: 31px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #334155;
+    max-width: 1960px;
+    margin-bottom: 44px;
+  }
+
+  /* Reserved Transparent Slot for Native Power BI Pill Buttons (X: 80, Y: 556, W: 920, H: 96) */
+  .native-button-slot {
+    width: 920px;
+    height: 96px;
+    border-radius: 48px;
+    background: transparent;
+  }
+
+  /* 3. Live Stat Chips Row (5 KPIs) */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 28px;
+  }
+
+  .kpi-chip {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(100, 116, 139, 0.18);
+    border-radius: 26px;
+    padding: 30px 36px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    animation: chipGlow 6s ease-in-out infinite;
+  }
+
+  .kpi-chip:nth-child(2) { animation-delay: 1.2s; }
+  .kpi-chip:nth-child(3) { animation-delay: 2.4s; }
+  .kpi-chip:nth-child(4) { animation-delay: 3.6s; }
+  .kpi-chip:nth-child(5) { animation-delay: 4.8s; }
+
+  .kpi-chip::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: #0F766E;
+    opacity: 0.85;
+  }
+
+  .kpi-chip.copper::before {
+    background: #C2410C;
+  }
+
+  .kpi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .kpi-label {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .pulse-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #0F766E;
+    animation: softPulse 2.8s ease-in-out infinite;
+  }
+
+  .kpi-chip.copper .pulse-dot {
+    background: #C2410C;
+  }
+
+  .kpi-value {
+    font-size: 54px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #0F172A;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-sub {
+    margin-top: 10px;
+    font-size: 21px;
+    font-weight: 500;
+    color: #64748B;
+  }
+
+  /* 4. Main Split Section: Metadata Panel (Left) + 3 Page Cards (Right) */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 2180px 1fr;
+    gap: 36px;
+    align-items: stretch;
+  }
+
+  .panel {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(100, 116, 139, 0.18);
+    border-radius: 32px;
+    padding: 44px 48px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.045);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+  }
+
+  .panel-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #0F172A;
+  }
+
+  .schema-badge {
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.1);
+    border: 1px solid rgba(15, 118, 110, 0.25);
+    color: #0F766E;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    margin-bottom: 30px;
+  }
+
+  .meta-item {
+    background: #F7F5F0;
+    border: 1px solid rgba(100, 116, 139, 0.16);
+    border-radius: 20px;
+    padding: 24px 26px;
+  }
+
+  .meta-key {
+    font-size: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748B;
+    margin-bottom: 10px;
+  }
+
+  .meta-val {
+    font-size: 27px;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-val.teal { color: #0F766E; }
+  .meta-val.copper { color: #C2410C; }
+
+  .author-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border-radius: 18px;
+    background: rgba(15, 118, 110, 0.06);
+    border: 1px solid rgba(15, 118, 110, 0.18);
+    margin-bottom: 30px;
+    font-size: 23px;
+    color: #334155;
+  }
+
+  .author-strip strong {
+    color: #0F172A;
+    font-weight: 700;
+  }
+
+  .howto-title {
+    font-size: 24px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #475569;
+    margin-bottom: 18px;
+  }
+
+  .howto-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .step-box {
+    background: #FFFFFF;
+    border: 1px solid rgba(100, 116, 139, 0.18);
+    border-radius: 20px;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #0F766E;
+    color: #FFFFFF;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .step-box:nth-child(2) .step-num {
+    background: #C2410C;
+  }
+
+  .step-heading {
+    font-size: 25px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .step-text {
+    font-size: 22px;
+    line-height: 1.4;
+    color: #475569;
+  }
+
+  /* Right Column: 3 Page Cards */
+  .pages-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .page-card {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(100, 116, 139, 0.2);
+    border-radius: 28px;
+    padding: 32px 38px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s ease,
+                border-color 0.28s ease;
+    cursor: default;
+  }
+
+  .page-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 22px 44px rgba(15, 118, 110, 0.13);
+    border-color: rgba(15, 118, 110, 0.48);
+  }
+
+  .page-card.copper-card:hover {
+    box-shadow: 0 22px 44px rgba(194, 65, 12, 0.13);
+    border-color: rgba(194, 65, 12, 0.48);
+  }
+
+  .page-card.current-card {
+    background: linear-gradient(135deg, rgba(15, 118, 110, 0.08) 0%, rgba(255, 255, 255, 0.95) 100%);
+    border-color: rgba(15, 118, 110, 0.32);
+  }
+
+  .card-icon {
+    width: 84px;
+    height: 84px;
+    min-width: 84px;
+    border-radius: 22px;
+    background: rgba(15, 118, 110, 0.11);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .copper-card .card-icon {
+    background: rgba(194, 65, 12, 0.11);
+  }
+
+  .card-body {
+    flex: 1;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .card-pill {
+    font-size: 20px;
+    font-weight: 700;
+    padding: 7px 20px;
+    border-radius: 999px;
+    background: rgba(15, 118, 110, 0.12);
+    color: #0F766E;
+  }
+
+  .copper-card .card-pill {
+    background: rgba(194, 65, 12, 0.12);
+    color: #C2410C;
+  }
+
+  .card-desc {
+    font-size: 24px;
+    line-height: 1.4;
+    color: #475569;
+  }
+
+  /* 5. Footer */
+  .footer {
+    height: 104px;
+    padding: 0 40px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(100, 116, 139, 0.18);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 22px;
+    color: #475569;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+  }
+
+  .swatch.teal { background: #0F766E; }
+  .swatch.copper { background: #C2410C; }
+  .swatch.slate { background: #64748B; }
+
+  /* Keyframes */
+  @keyframes gradientDrift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes floatOrbA {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(-140px, 90px, 0) scale(1.1); }
+  }
+
+  @keyframes floatOrbB {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(130px, -80px, 0) scale(1.08); }
+  }
+
+  @keyframes drawLine {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes fadeArea {
+    to { opacity: 1; }
+  }
+
+  @keyframes dotAppear {
+    to { opacity: 1; }
+  }
+
+  @keyframes dotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.65; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translate3d(0, 28px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes softPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.32); opacity: 0.55; }
+  }
+
+  @keyframes chipGlow {
+    0%, 100% { box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04); }
+    50% { box-shadow: 0 14px 34px rgba(15, 118, 110, 0.11); }
+  }
+</style>
+</head>
+<body>
+  <main class="canvas" role="main" aria-label="Superstore Insights Dashboard Home Landing Screen">
+    <!-- Animated Ambient Background -->
+    <div class="bg-layer" aria-hidden="true">
+      <div class="orb orb-teal"></div>
+      <div class="orb orb-copper"></div>
+      <svg class="bg-chart-svg" viewBox="0 0 2400 760" role="img" aria-label="Decorative rising revenue trendline">
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0F766E" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#0F766E" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path class="chart-area" d="M 80 640 L 420 580 L 760 610 L 1120 470 L 1480 495 L 1840 310 L 2260 190 L 2260 740 L 80 740 Z" fill="url(#areaGrad)" />
+        <path class="chart-stroke" d="M 80 640 L 420 580 L 760 610 L 1120 470 L 1480 495 L 1840 310 L 2260 190" />
+        <circle class="chart-pulse-dot" cx="2260" cy="190" r="14" />
+      </svg>
+    </div>
+
+    <div class="shell">
+      <!-- Top SaaS Navigation Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-badge">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" role="img" aria-label="Superstore Insights Logo">
+              <rect x="4" y="18" width="6" height="14" rx="3" fill="#FFFFFF" />
+              <rect x="15" y="11" width="6" height="21" rx="3" fill="#FFFFFF" fill-opacity="0.85" />
+              <rect x="26" y="4" width="6" height="28" rx="3" fill="#FDBA74" />
+            </svg>
+          </div>
+          <span class="brand-title">Superstore Insights</span>
+          <span class="brand-sub">Executive Commercial Analytics</span>
+        </div>
+        <nav class="nav-tabs" aria-label="Report Pages">
+          <span class="nav-tab active"><span class="nav-dot"></span>Home</span>
+          <span class="nav-tab">Executive Overview</span>
+          <span class="nav-tab">Profit Drivers</span>
+        </nav>
+      </header>
+
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="eyebrow">
+          <span class="eyebrow-accent"></span>
+          Retail Performance &amp; Margin Workspace
+        </div>
+        <h1 class="hero-title">Welcome back to <span>Superstore Insights</span></h1>
+        <p class="hero-desc">
+          Explore multi-year sales momentum, order fulfillment speed, and category profitability across US retail segments in one interactive workspace.
+        </p>
+        <!-- Reserved Transparent Slot for Native Power BI Pill Buttons (X:80, Y:556, W:920, H:96) -->
+        <div class="native-button-slot" aria-hidden="true"></div>
+      </section>
+
+      <!-- Live Stat Chips Row -->
+      <section class="kpi-row" aria-label="Headline Performance Metrics">
+        <article class="kpi-chip">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Sales</span>
+            <span class="pulse-dot"></span>
+          </div>
+          <div class="kpi-value">$2,297,201</div>
+          <div class="kpi-sub">Gross recognized revenue</div>
+        </article>
+
+        <article class="kpi-chip">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Profit</span>
+            <span class="pulse-dot"></span>
+          </div>
+          <div class="kpi-value">$286,397</div>
+          <div class="kpi-sub">Net operating margin dollars</div>
+        </article>
+
+        <article class="kpi-chip copper">
+          <div class="kpi-header">
+            <span class="kpi-label">Profit Margin %</span>
+            <span class="pulse-dot"></span>
+          </div>
+          <div class="kpi-value">12.47%</div>
+          <div class="kpi-sub">Portfolio net margin ratio</div>
+        </article>
+
+        <article class="kpi-chip">
+          <div class="kpi-header">
+            <span class="kpi-label">Orders</span>
+            <span class="pulse-dot"></span>
+          </div>
+          <div class="kpi-value">5,009</div>
+          <div class="kpi-sub">Distinct customer transactions</div>
+        </article>
+
+        <article class="kpi-chip copper">
+          <div class="kpi-header">
+            <span class="kpi-label">Customers</span>
+            <span class="pulse-dot"></span>
+          </div>
+          <div class="kpi-value">793</div>
+          <div class="kpi-sub">Active B2C &amp; corporate accounts</div>
+        </article>
+      </section>
+
+      <!-- Main Content: Metadata Panel + 3 Page Cards -->
+      <section class="main-grid">
+        <!-- About This Dashboard Metadata Panel -->
+        <div class="panel">
+          <div>
+            <div class="panel-header">
+              <h2 class="panel-title">About this dashboard</h2>
+              <span class="schema-badge">Star Schema · 1 Fact &amp; 4 Dims</span>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-item">
+                <div class="meta-key">Dataset Name</div>
+                <div class="meta-val">Sample Superstore</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">Order Lines</div>
+                <div class="meta-val teal">9,994 rows</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">Date Range Covered</div>
+                <div class="meta-val">Jan 03, 2014 – Dec 30, 2017</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">Last Data Refresh</div>
+                <div class="meta-val copper">Nov 29, 2026 · 06:45 PM EET</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">Products</div>
+                <div class="meta-val">1,862 SKUs</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">Customers</div>
+                <div class="meta-val">793 Accounts</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">States Covered</div>
+                <div class="meta-val">49 US States</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-key">Data Model Type</div>
+                <div class="meta-val">Star Schema (OLAP)</div>
+              </div>
+            </div>
+
+            <div class="author-strip">
+              <span><strong>Release v2.0</strong> · Enterprise Light Canvas (3840 × 2160)</span>
+              <span><strong>Built by Sohila Abbas</strong></span>
+            </div>
+          </div>
+
+          <div>
+            <div class="howto-title">How to use this report</div>
+            <div class="howto-grid">
+              <div class="step-box">
+                <span class="step-num">01</span>
+                <div class="step-heading">Pick a year</div>
+                <div class="step-text">Select a fiscal year in the header slicer to isolate annual revenue and YoY shifts.</div>
+              </div>
+              <div class="step-box">
+                <span class="step-num">02</span>
+                <div class="step-heading">Open the filters drawer</div>
+                <div class="step-text">Expand the side filter pane to slice by region, customer segment, or ship mode.</div>
+              </div>
+              <div class="step-box">
+                <span class="step-num">03</span>
+                <div class="step-heading">Click a chart to cross-filter</div>
+                <div class="step-text">Select any bar, state, or category row to dynamically filter all visuals on the page.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Page Cards -->
+        <div class="pages-column" aria-label="Report Page Directory">
+          <!-- Card 1: Home -->
+          <article class="page-card current-card">
+            <div class="card-icon">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Home Icon">
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5 9.5V20h14V9.5" />
+                <path d="M9 20v-6h6v6" />
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3 class="card-title">01 · Home</h3>
+                <span class="card-pill">Current Page</span>
+              </div>
+              <p class="card-desc">Executive launchpad with live headline KPIs, dataset lineage metadata, and navigation guide.</p>
+            </div>
+          </article>
+
+          <!-- Card 2: Executive Overview -->
+          <article class="page-card">
+            <div class="card-icon">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Executive Overview Chart Icon">
+                <path d="M3 3v18h18" />
+                <path d="M7 15l4-4 4 3 5-7" />
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3 class="card-title">02 · Executive Overview</h3>
+                <span class="card-pill">Page 2</span>
+              </div>
+              <p class="card-desc">Track total sales, YoY growth trajectory, regional demand, and customer segment trends.</p>
+            </div>
+          </article>
+
+          <!-- Card 3: Profit Drivers -->
+          <article class="page-card copper-card">
+            <div class="card-icon">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Profit Drivers Margin Icon">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v10" />
+                <path d="M15 9.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2" />
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="card-top">
+                <h3 class="card-title">03 · Profit Drivers</h3>
+                <span class="card-pill">Page 3</span>
+              </div>
+              <p class="card-desc">Diagnose sub-category margins, discount erosion, and average days to ship bottlenecks.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div>
+          <strong>Data Source:</strong> Sample Superstore Retail Dataset (<code>Fact_Orders</code>, <code>Dim_Product</code>, <code>Dim_Customer</code>, <code>Dim_Geography</code>, <code>Dim_Date</code>)
+        </div>
+        <div class="legend" aria-label="Color Meaning Legend">
+          <span class="legend-item"><span class="swatch teal"></span>Primary Teal: Revenue, Core KPIs &amp; Active State</span>
+          <span class="legend-item"><span class="swatch copper"></span>Copper Accent: Margin Alerts &amp; Profit Drivers</span>
+          <span class="legend-item"><span class="swatch slate"></span>Slate: Metadata &amp; Structural Context</span>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+table Last_Refresh
+	lineageTag: dcb612e1-94d4-45d4-96d6-1c767f99b24a
+
+	column LastRefresh
+		dataType: string
+		lineageTag: e8e02b10-3d8d-4bd2-866f-f94d58e62b2a
+		summarizeBy: none
+		sourceColumn: LastRefresh
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Last_Refresh = m
+		mode: import
+		source =
+				let
+				    // Adjust +2 for Egypt Standard Time (or +3 during DST) so Desktop and Service match
+				    LocalNow = DateTimeZone.SwitchZone(DateTimeZone.UtcNow(), 2, 0),
+				    FormattedText = DateTimeZone.ToText(LocalNow, "MMM dd, yyyy · hh:mm tt") & " EET",
+				    ToTable = #table(type table [LastRefresh = text], {{FormattedText}})
+				in
+				    ToTable
+
+	annotation PBI_ResultType = Table
+

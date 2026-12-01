@@ -157,7 +157,7 @@ cd Superstore-Dashboard
 | [`Mini_Demo.Report/`](Mini_Demo.Report/) | Page definitions, visuals, themes, and registered resources |
 | [`Mini_Demo.SemanticModel/`](Mini_Demo.SemanticModel/) | TMDL tables, relationships, and DAX measures |
 | [`Sample - Superstore.csv`](Sample%20-%20Superstore.csv) | Source order-line data |
-| [`home-page.html`](home-page.html) | Standalone 4K landing-page design |
+| [`home-page.html`](home-page.html) | Standalone 4K design preview for the dashboard's Home landing page |
 | [`tools/`](tools/) | Project validation and report-generation scripts |
 | [`docs/`](docs/) | Project, model, visual, bookmark, and design guides |
 
@@ -177,6 +177,7 @@ The check parses the PBIP and report/model JSON, verifies the three report pages
 |---|---|
 | [Project guide](docs/project-guide.md) | Report pages, opening the PBIX/PBIP, refreshing data, and publishing |
 | [Data model](docs/data-model.md) | Tables, relationships, source fields, and DAX measure groups |
+| [Dashboard landing page](docs/landing-page.md) | The Home-page design, static preview, and how it relates to the live Power BI page |
 | [Visuals, bookmarks & design](docs/visuals-and-design.md) | Deneb, HTML Content, filter bookmarks, and visual design choices |
 | [Contributing](CONTRIBUTING.md) | Validation and contribution workflow |
 

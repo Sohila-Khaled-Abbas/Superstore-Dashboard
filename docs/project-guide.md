@@ -14,6 +14,8 @@ All three pages use a 3840 × 2160 canvas. The report definition includes HTML C
 
 For details on editing Deneb specifications and HTML measures, using filter bookmarks, and maintaining the design system, see [Visuals, bookmarks & design](visuals-and-design.md).
 
+The standalone [`home-page.html`](../home-page.html) is the design preview for the dashboard's Home landing page. Read the [dashboard landing-page guide](landing-page.md) for its layout, static sample values, and relationship to the interactive Power BI page.
+
 ## View the published report
 
 Open the [live Power BI report](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9).

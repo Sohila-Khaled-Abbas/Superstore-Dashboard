@@ -95,7 +95,7 @@ The report uses a coordinated **warm-neutral, teal, and copper** visual system a
 
 The custom theme and report assets include a warm gradient, translucent white surfaces, rounded cards, subtle shadows, SVG navigation icons, and static or animated background artwork. Teal and copper distinguish analytical roles; charts use carefully layered marks, explicit sorting, and compact labels to make comparisons easier to scan.
 
-The Home page uses an animated full-canvas HTML design, while the two analysis pages follow a consistent filter-drawer, banner, KPI, and chart/card layout. The standalone [`home-page.html`](../home-page.html) documents the landing-page design source.
+The Home page uses an animated full-canvas HTML design, while the two analysis pages follow a consistent filter-drawer, banner, KPI, and chart/card layout. The standalone [`home-page.html`](../home-page.html) is its static 4K design preview; see the [dashboard landing-page guide](landing-page.md) for details and the distinction between the mockup and the live Power BI page.
 
 ### Design and accessibility checks
 

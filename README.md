@@ -34,25 +34,26 @@
 | **Dataset** | [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final) |
 | **Live report** | [Open in Power BI](https://app.powerbi.com/view?r=eyJrIjoiMGM4MzYxZTktNjdmYS00MDM1LWIwZjItYzUzOGYxNjhjZDQ2IiwidCI6IjJiYjZlNWJjLWMxMDktNDdmYi05NDMzLWMxYzZmNGZhMzNmZiIsImMiOjl9) |
 
-## What's new
+## Current dashboard experience
 
-> **December 2026 report refresh** — visual hierarchy, tab navigation, tooltips, and analytical cards were refined across the analysis pages.
-
-| Area | Update |
+| Page | What it shows |
 |:---|:---|
-| **Executive Overview** | Reworked visual positions and stacking order; added `Sales By Category`, `Top 5 States by Sales`, and `Sales by Segment`. |
-| **Profit Drivers** | Refined visual alignment and z-order; added the `Profit & Margin` card. |
-| **Navigation** | Updated report tab order and landing-page configuration for a clearer reading and interaction flow. |
-| **Context** | Added or updated tooltips on selected visuals to improve explanatory detail. |
-| **Packaging** | Rebuilt the packaged [`report/Mini_Demo.pbix`](report/Mini_Demo.pbix) with the latest report layout. |
+| **Home** | Headline sales, profit, margin, order, and customer metrics; dataset coverage and model metadata; links to the analysis pages. |
+| **Executive Overview** | Sales, profit, margin, and distinct-order KPIs; a monthly trend with Sales, Profit, and Orders views; top products, category mix, leading states, and customer segments. |
+| **Profit Drivers** | Profit, margin, discount, and loss-making-order KPIs; sub-category profitability, discount-margin analysis, top profit engines and drags, and a prescriptive playbook. |
+
+The analysis pages provide a filter drawer for year, region, segment, and category, plus reset and cross-filter interactions. The screenshots below are static references; live values change with report filters and refreshes.
 
 <details>
-<summary><strong>Implementation details</strong></summary>
+<summary><strong>Full HD screenshots and recording</strong></summary>
 
-- Visual positions and z-index values were adjusted in the PBIP visual definitions.
-- Tab order was updated so keyboard and selection navigation follows the intended page layout.
-- New cards and chart visuals were assigned to their respective report groups.
-- `report/Mini_Demo.Report/definition/pages/pages.json` continues to define the report order and active/landing page.
+The `-FHD` PNGs are 1920 × 1080 resampled versions of the original captures in [`images/`](images/). The original files are retained.
+
+| Home | Executive Overview | Profit Drivers |
+|:---:|:---:|:---:|
+| [Open screenshot](images/Home-Page-FHD.png) | [Open screenshot](images/Executive-Overview-FHD.png) | [Open screenshot](images/Profit-Drivers-FHD.png) |
+
+[Open the supplied dashboard recording](video/Live-Dashboard.mp4).
 
 </details>
 
@@ -180,6 +181,8 @@ cd Superstore-Dashboard
 | [`report/Mini_Demo.SemanticModel/`](report/Mini_Demo.SemanticModel/) | TMDL tables, relationships, and DAX measures |
 | [`data/`](data/) | Source datasets, including [`data/Sample - Superstore.csv`](data/Sample%20-%20Superstore.csv) |
 | [`html/`](html/) | Standalone 4K design preview at [`html/home-page.html`](html/home-page.html) |
+| [`images/`](images/) | Original and Full HD dashboard screenshots |
+| [`video/`](video/) | Dashboard recording |
 | [`report/`](report/) | Reserved report output/export area |
 | [`tools/`](tools/) | Project validation and report-generation scripts |
 | [`.github/`](.github/) | Pull request template, issue forms, and project validation workflow |

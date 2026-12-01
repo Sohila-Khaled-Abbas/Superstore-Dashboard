@@ -12,15 +12,17 @@ This guide explains how the existing custom visuals and filter-panel bookmarks a
 
 These are custom visuals in the Power BI report, not stand-alone web pages. To render them, open the report in Power BI Desktop or Power BI Service in an environment where the Deneb and HTML Content visuals are available and permitted by the organization's Power BI administrator.
 
-## December 2026 layout update
+## Current page composition
 
-The report received a layout and interaction pass across the two analysis pages.
+The screenshots show the current analytical layout and are available as [Full HD references](../images/). The `-FHD` images are resampled 1920 × 1080 copies; the original captures remain alongside them. The [dashboard recording](../video/Live-Dashboard.mp4) is provided for additional context.
 
-| Page | New or clarified visual | Interaction/layout update |
-|:---|:---|:---|
-| **Executive Overview** | `Sales By Category`, `Top 5 States by Sales`, `Sales by Segment` | Updated positions, z-order, grouping, tab order, and selected tooltips. |
-| **Profit Drivers** | `Profit & Margin` | Refined alignment and stacking; updated tab order and selected tooltip context. |
-| **All pages** | Report visual layer | Updated visual positions and z-index values for predictable overlap and navigation. |
+| Page | Visible analysis |
+|:---|:---|
+| **Home** | Five headline KPIs, dataset and model metadata, report-use prompts, and navigation to the analysis pages. |
+| **Executive Overview** | Four KPI cards, a monthly chart with Sales/Profit/Orders selection, top-five products, category mix, top-five states, and segment mix. |
+| **Profit Drivers** | Four KPI cards, a sub-category profit-and-margin chart, discount-margin cliff, top-five profit engines versus bottom-five drags, and a prescriptive playbook. |
+
+The Executive Overview and Profit Drivers share a filter drawer for year, region, segment, and category. Reset and chart cross-filtering are part of the report workflow. Captured values are illustrative of one filter/refresh state and can differ from the live report.
 
 ### Maintain visual hierarchy
 

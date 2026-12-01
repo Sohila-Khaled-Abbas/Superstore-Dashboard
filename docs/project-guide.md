@@ -6,22 +6,19 @@ This project is a 4K Power BI report named `Mini_Demo`, presented as **Superstor
 
 | Page | Purpose |
 |---|---|
-| **Home** | Landing page and orientation for the dashboard. |
-| **Executive Overview** | Sales performance, year-over-year trends, regional demand, and customer-segment patterns. |
-| **Profit Drivers** | Product/sub-category profitability, discount effects, and order shipping time. |
+| **Home** | Headline KPIs, dataset coverage and model metadata, and navigation into the analysis pages. |
+| **Executive Overview** | Sales, profit, margin, and distinct-order KPIs; a monthly metric-switching trend; top products, category mix, leading states, and customer segments. |
+| **Profit Drivers** | Profit, margin, average discount, and loss-making-order KPIs; sub-category profitability, discount-margin analysis, top/bottom profit SKUs, and a prescriptive playbook. |
 
 All three pages use a 3840 × 2160 canvas. The report definition includes HTML Content and Deneb custom visuals, native visuals, slicers, action buttons, themes, SVG icons, and background resources.
 
-## Latest report organization
+## Page layout and interactions
 
-The report layout was refined in December 2026 to improve visual hierarchy and navigation:
+The Executive Overview's main chart can switch between Total Sales, Total Profit, and Orders. Supporting visuals compare the top five products, sales by category, the five leading states, and sales by customer segment. The Profit Drivers page pairs its KPI row with a sub-category profit-and-margin comparison, a discount-margin cliff, the five strongest and weakest profit SKUs, and a recommendation panel.
 
-- **Visual stacking and positions:** z-index values and object positions were updated across the analysis pages for more consistent overlap and layer management.
-- **Keyboard and selection flow:** tab order was adjusted to follow the visual reading sequence.
-- **Executive Overview:** added `Sales By Category`, `Top 5 States by Sales`, and `Sales by Segment` visual groups.
-- **Profit Drivers:** added `Profit & Margin` and refined related visual alignment.
-- **Context and guidance:** tooltips were added or refreshed for selected visuals.
-- **Page startup:** the report page configuration still keeps the Home page as the active and landing page.
+The analysis pages share year, region, segment, and category filters in a filter drawer. Users can reset filters and select chart marks to cross-filter other visuals. The Home page introduces the report and describes the basic flow: choose a year, open the drawer for more filters, and click a chart to filter the page.
+
+The repository's [Full HD screenshots](../images/) and [dashboard recording](../video/Live-Dashboard.mp4) provide visual references for these layouts. The screenshot files ending in `-FHD` are 1920 × 1080 resampled copies of the original captures. They show a static filter state and are not a substitute for checking the live report.
 
 > [!NOTE]
 > Before editing visual geometry by hand, compare the change in Power BI Desktop. The serialized PBIP JSON records positions and tab order, but Power BI Desktop remains the source of truth for visual rendering and grouping.

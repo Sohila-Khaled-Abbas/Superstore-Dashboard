@@ -6,10 +6,12 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "Mini_Demo.Report"
-MODEL = ROOT / "Mini_Demo.SemanticModel"
+REPORT = ROOT / "report" / "Mini_Demo.Report"
+MODEL = ROOT / "report" / "Mini_Demo.SemanticModel"
 PAGES = REPORT / "definition" / "pages"
-SOURCE_CSV = ROOT / "Sample - Superstore.csv"
+SOURCE_CSV = ROOT / "data" / "Sample - Superstore.csv"
+PBIP = ROOT / "report" / "Mini_Demo.pbip"
+PBIX = ROOT / "report" / "Mini_Demo.pbix"
 EXPECTED_CSV_COLUMNS = 21
 
 
@@ -19,8 +21,8 @@ def load_json(path: Path) -> object:
 
 def validate() -> None:
     required_paths = (
-        ROOT / "Mini_Demo.pbip",
-        ROOT / "Mini_Demo.pbix",
+        PBIP,
+        PBIX,
         REPORT / "definition.pbir",
         MODEL / "definition.pbism",
         MODEL / "definition" / "model.tmdl",
@@ -30,7 +32,7 @@ def validate() -> None:
     if missing:
         raise ValueError("Required project files are missing: " + ", ".join(map(str, missing)))
 
-    load_json(ROOT / "Mini_Demo.pbip")
+    load_json(PBIP)
     json_files = list(REPORT.rglob("*.json")) + list(MODEL.rglob("*.json"))
     for path in json_files:
         load_json(path)

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Mini_Demo.Report/StaticResources/RegisteredResources/logo.svg" alt="Superstore Insights icon: SS monogram with rising sales bars" width="72" height="72">
+  <img src="report/Mini_Demo.Report/StaticResources/RegisteredResources/logo.svg" alt="Superstore Insights icon: SS monogram with rising sales bars" width="72" height="72">
 </p>
 
 <div align="center">
@@ -44,7 +44,7 @@
 | **Profit Drivers** | Refined visual alignment and z-order; added the `Profit & Margin` card. |
 | **Navigation** | Updated report tab order and landing-page configuration for a clearer reading and interaction flow. |
 | **Context** | Added or updated tooltips on selected visuals to improve explanatory detail. |
-| **Packaging** | Rebuilt the packaged [`Mini_Demo.pbix`](Mini_Demo.pbix) with the latest report layout. |
+| **Packaging** | Rebuilt the packaged [`report/Mini_Demo.pbix`](report/Mini_Demo.pbix) with the latest report layout. |
 
 <details>
 <summary><strong>Implementation details</strong></summary>
@@ -52,7 +52,7 @@
 - Visual positions and z-index values were adjusted in the PBIP visual definitions.
 - Tab order was updated so keyboard and selection navigation follows the intended page layout.
 - New cards and chart visuals were assigned to their respective report groups.
-- `Mini_Demo.Report/definition/pages/pages.json` continues to define the report order and active/landing page.
+- `report/Mini_Demo.Report/definition/pages/pages.json` continues to define the report order and active/landing page.
 
 </details>
 
@@ -72,7 +72,7 @@ Interactive filters include fiscal year, region, customer segment, and product c
 - 4K page layouts sized at 3840 × 2160.
 - A warm neutral canvas (`#F7F5F0`) with teal (`#0F766E`) and copper (`#C2410C`) accents.
 - A custom Power BI theme, reusable SVG icons, and static/animated background resources.
-- A landing-page design is also available as [`home-page.html`](home-page.html).
+- A landing-page design is also available at [`html/home-page.html`](html/home-page.html).
 
 </details>
 
@@ -83,7 +83,7 @@ Follow the data from source to published report. The editable PBIP project and i
 ```mermaid
 flowchart LR
     subgraph S["01 · SOURCE"]
-        CSV["Kaggle dataset<br/>Sample - Superstore.csv"]
+        CSV["Kaggle dataset<br/>data/Sample - Superstore.csv"]
         PQ["Power Query (M)<br/>21 source columns"]
     end
 
@@ -95,9 +95,9 @@ flowchart LR
     end
 
     subgraph R["03 · REPORT"]
-        PBIP["Mini_Demo.pbip<br/>Editable project"]
+        PBIP["report/Mini_Demo.pbip<br/>Editable project"]
         Pages["4K report pages<br/>Home · Executive Overview · Profit Drivers"]
-        PBIX["Mini_Demo.pbix<br/>Packaged report"]
+        PBIX["report/Mini_Demo.pbix<br/>Packaged report"]
     end
 
     subgraph D["04 · SHARE"]
@@ -136,7 +136,7 @@ The semantic model separates order-line facts from reusable descriptive dimensio
 
 ```mermaid
 flowchart LR
-    CSV["Sample - Superstore.csv"] --> M["Power Query (M)"]
+    CSV["data/Sample - Superstore.csv"] --> M["Power Query (M)"]
     M --> F["Fact_Orders"]
     Date["Dim_Date"] -->|"Order Date · active"| F
     Date -.->|"Ship Date · inactive"| F
@@ -155,13 +155,13 @@ For examples and editing guidance on the Deneb and HTML Content visuals, filter-
 
 ### View the packaged report
 
-Open [`Mini_Demo.pbix`](Mini_Demo.pbix) in Power BI Desktop to explore the packaged report.
+Open [`report/Mini_Demo.pbix`](report/Mini_Demo.pbix) in Power BI Desktop to explore the packaged report.
 
 ### Work with the editable project
 
 1. Clone or download this repository.
-2. Open [`Mini_Demo.pbip`](Mini_Demo.pbip) in Power BI Desktop.
-3. If you need to refresh data, repoint the `Fact_Orders` query to your local copy of `Sample - Superstore.csv`.
+2. Open [`report/Mini_Demo.pbip`](report/Mini_Demo.pbip) in Power BI Desktop.
+3. If you need to refresh data, repoint the `Fact_Orders` query to the local [`data/Sample - Superstore.csv`](data/Sample%20-%20Superstore.csv) file.
 
 > **Refresh note:** The current Power Query source contains the original author's absolute Windows path. The PBIP files are intentionally unchanged; instructions for reconnecting the CSV are in the [project guide](docs/project-guide.md#data-source-and-portability).
 
@@ -174,14 +174,16 @@ cd Superstore-Dashboard
 
 | Path | Description |
 |---|---|
-| [`Mini_Demo.pbix`](Mini_Demo.pbix) | Packaged Power BI report |
-| [`Mini_Demo.pbip`](Mini_Demo.pbip) | Power BI Project entry point |
-| [`Mini_Demo.Report/`](Mini_Demo.Report/) | Page definitions, visuals, themes, and registered resources |
-| [`Mini_Demo.SemanticModel/`](Mini_Demo.SemanticModel/) | TMDL tables, relationships, and DAX measures |
-| [`Sample - Superstore.csv`](Sample%20-%20Superstore.csv) | Source order-line data |
-| [`home-page.html`](home-page.html) | Standalone 4K design preview for the dashboard's Home landing page |
+| [`report/Mini_Demo.pbix`](report/Mini_Demo.pbix) | Packaged Power BI report |
+| [`report/Mini_Demo.pbip`](report/Mini_Demo.pbip) | Power BI Project entry point |
+| [`report/Mini_Demo.Report/`](report/Mini_Demo.Report/) | Page definitions, visuals, themes, and registered resources |
+| [`report/Mini_Demo.SemanticModel/`](report/Mini_Demo.SemanticModel/) | TMDL tables, relationships, and DAX measures |
+| [`data/`](data/) | Source datasets, including [`data/Sample - Superstore.csv`](data/Sample%20-%20Superstore.csv) |
+| [`html/`](html/) | Standalone 4K design preview at [`html/home-page.html`](html/home-page.html) |
+| [`report/`](report/) | Reserved report output/export area |
 | [`tools/`](tools/) | Project validation and report-generation scripts |
-| [`docs/`](docs/) | Project, model, visual, bookmark, and design guides |
+| [`.github/`](.github/) | Pull request template, issue forms, and project validation workflow |
+| [`docs/`](docs/) | Project, data-model, lifecycle, visual, and design guides |
 
 ## Validate the repository
 
@@ -198,7 +200,7 @@ The check parses the PBIP and report/model JSON, verifies the three report pages
 | Guide | Covers |
 |---|---|
 | [Project guide](docs/project-guide.md) | Report pages, opening the PBIX/PBIP, refreshing data, and publishing |
-| [Data model](docs/data-model.md) | Tables, relationships, source fields, and DAX measure groups |
+| [Data model](docs/data-model.md) | Tables, relationships, data lifecycle, lineage, modeling standards, and DAX measure groups |
 | [Dashboard landing page](docs/landing-page.md) | The Home-page design, static preview, and how it relates to the live Power BI page |
 | [Visuals, bookmarks & design](docs/visuals-and-design.md) | Deneb, HTML Content, filter bookmarks, and visual design choices |
 | [Contributing](CONTRIBUTING.md) | Validation and contribution workflow |

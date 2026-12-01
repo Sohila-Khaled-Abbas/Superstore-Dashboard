@@ -1,0 +1,47 @@
+name: Data or model change
+description: Propose a source, lineage, relationship, or DAX model update
+title: "[Data/model]: "
+labels:
+  - data-model
+body:
+  - type: markdown
+    attributes:
+      value: "Use this form when a change affects source data, lineage, refresh behavior, relationships, or DAX measures."
+  - type: dropdown
+    id: change_type
+    attributes:
+      label: Change type
+      options:
+        - Source data or schema
+        - Fact or dimension model
+        - Relationship or date role
+        - DAX measure
+        - Refresh behavior
+        - Data lineage or lifecycle documentation
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Proposed change and impact
+      description: Explain affected tables, columns, relationships, measures, refresh steps, and report visuals.
+    validations:
+      required: true
+  - type: textarea
+    id: lineage
+    attributes:
+      label: Lineage impact
+      description: Describe the source-to-fact-to-dimension-to-measure-to-report dependency affected.
+    validations:
+      required: true
+  - type: checkboxes
+    id: validation
+    attributes:
+      label: Validation plan
+      options:
+        - label: Repoint and refresh the local CSV source.
+        - label: Check fact grain and dimension key uniqueness.
+        - label: Check active and inactive date relationships.
+        - label: Test affected DAX measures and report filters.
+        - label: Run `python tools/validate_project.py`.
+        - label: Update `docs/data-model.md` and repository links.

@@ -1,6 +1,6 @@
 # Dashboard landing page
 
-[`home-page.html`](../home-page.html) is the standalone 4K design preview for the **Home landing page** of the `Mini_Demo` Power BI dashboard. It introduces the report, surfaces headline KPIs and dataset context, and orients users to the Executive Overview and Profit Drivers pages.
+[`html/home-page.html`](../html/home-page.html) is the standalone 4K design preview for the **Home landing page** of the `Mini_Demo` Power BI dashboard. It introduces the report, surfaces headline KPIs and dataset context, and orients users to the Executive Overview and Profit Drivers pages.
 
 ## How it relates to the Power BI report
 
@@ -40,7 +40,7 @@ The canvas has fixed pixel dimensions and hidden overflow; it is a report-layout
 
 ## Open and maintain the design
 
-1. Open `home-page.html` directly in a modern browser; it has no package installation or server requirement.
+1. Open [`html/home-page.html`](../html/home-page.html) directly in a modern browser; it has no package installation or server requirement.
 2. Edit the HTML and embedded `<style>` block to adjust the standalone layout.
 3. Keep the 3840 × 2160 page geometry, design tokens, and report-page names aligned with the Power BI project when the mockup should reflect the current dashboard.
 4. If updating the actual Power BI landing page, edit the `Home HTML v2` DAX measure in `_Measures.tmdl` through Power BI Desktop and separately test the Home page's native action buttons.

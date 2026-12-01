@@ -52,7 +52,7 @@ The specifications use Vega-Lite marks, field encodings, sorting, calculated val
 4. Edit or validate the Vega-Lite JSON in Deneb, then apply the specification and check the rendered chart at report size.
 5. Test tooltips, filtering, and selection/highlighting in both Power BI Desktop and the published report.
 
-The report's specifications are serialized in each Deneb visual's `objects.vega` settings, in `Mini_Demo.Report/definition/pages/<page-id>/visuals/<visual-id>/visual.json`. The Deneb data bindings are stored alongside them in the visual query projections. Prefer editing the visual in Power BI Desktop rather than hand-editing serialized visual JSON.
+The report's specifications are serialized in each Deneb visual's `objects.vega` settings, in `report/Mini_Demo.Report/definition/pages/<page-id>/visuals/<visual-id>/visual.json`. The Deneb data bindings are stored alongside them in the visual query projections. Prefer editing the visual in Power BI Desktop rather than hand-editing serialized visual JSON.
 
 ## HTML Content: DAX-generated HTML and CSS
 
@@ -65,7 +65,7 @@ Examples from the project include:
 - **Executive Overview:** HTML top bars, the overview banner, KPI cards, top-products content, and category/state/segment cards.
 - **Profit Drivers:** a driver banner, profit/margin/discount/loss KPIs, sub-category and discount-cliff cards, top/bottom product comparisons, and a “what to do” panel.
 
-The HTML measure definitions live in `Mini_Demo.SemanticModel/definition/tables/_Measures.tmdl`; the report visuals that consume them are defined under `Mini_Demo.Report/definition/pages/`.
+The HTML measure definitions live in `report/Mini_Demo.SemanticModel/definition/tables/_Measures.tmdl`; the report visuals that consume them are defined under `report/Mini_Demo.Report/definition/pages/`.
 
 ### Edit an HTML visual
 
@@ -96,7 +96,7 @@ The paired buttons show or hide each page's filter drawer, including its year, r
 4. Test both open and close buttons with slicer selections applied. Confirm the drawer toggles while the selected filters remain intact.
 5. If drawer visuals are added or replaced, update the matching bookmark target list and retest its action buttons.
 
-Bookmark metadata and saved states are under `Mini_Demo.Report/definition/bookmarks/`. The report's four named states are also listed in `bookmarks/bookmarks.json`.
+Bookmark metadata and saved states are under `report/Mini_Demo.Report/definition/bookmarks/`. The report's four named states are also listed in `bookmarks/bookmarks.json`.
 
 ## Dashboard design system
 
@@ -113,7 +113,7 @@ The report uses a coordinated **warm-neutral, teal, and copper** visual system a
 
 The custom theme and report assets include a warm gradient, translucent white surfaces, rounded cards, subtle shadows, SVG navigation icons, and static or animated background artwork. Teal and copper distinguish analytical roles; charts use carefully layered marks, explicit sorting, and compact labels to make comparisons easier to scan.
 
-The Home page uses an animated full-canvas HTML design, while the two analysis pages follow a consistent filter-drawer, banner, KPI, and chart/card layout. The standalone [`home-page.html`](../home-page.html) is its static 4K design preview; see the [dashboard landing-page guide](landing-page.md) for details and the distinction between the mockup and the live Power BI page.
+The Home page uses an animated full-canvas HTML design, while the two analysis pages follow a consistent filter-drawer, banner, KPI, and chart/card layout. The standalone [`html/home-page.html`](../html/home-page.html) is its static 4K design preview; see the [dashboard landing-page guide](landing-page.md) for details and the distinction between the mockup and the live Power BI page.
 
 ### Design and accessibility checks
 

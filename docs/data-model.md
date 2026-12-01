@@ -33,7 +33,7 @@ The product and geography dimensions are calculated from distinct fact-table val
 
 ## Source data
 
-The bundled [`Sample - Superstore.csv`](../Sample%20-%20Superstore.csv) is from the [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final). It contains 21 columns:
+The bundled [`data/Sample - Superstore.csv`](../data/Sample%20-%20Superstore.csv) is from the [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final). It contains 21 columns:
 
 | Group | Fields |
 |---|---|
@@ -56,4 +56,88 @@ The `_Measures` table groups the report's calculations into several analytical t
 - **Shipping:** `Avg Days to Ship`.
 - **Report presentation:** HTML-based KPI, banner, card, and headline measures used by custom visuals.
 
-These measures evaluate in the current report filter context. For their DAX definitions, formatting, and display folders, see [`_Measures.tmdl`](../Mini_Demo.SemanticModel/definition/tables/_Measures.tmdl).
+These measures evaluate in the current report filter context. For their DAX definitions, formatting, and display folders, see [`_Measures.tmdl`](../report/Mini_Demo.SemanticModel/definition/tables/_Measures.tmdl).
+
+## Data lifecycle
+
+```mermaid
+flowchart LR
+    Source["Source dataset<br/>Kaggle CSV"] --> Extract["Extract<br/>Power Query"]
+    Extract --> Raw["Load<br/>Fact_Orders"]
+    Raw --> Conform["Conform<br/>Calculated dimensions"]
+    Conform --> Model["Semantic model<br/>Relationships + DAX"]
+    Model --> Visualize["Report visuals<br/>Desktop + Service"]
+    Visualize --> Publish["Publish<br/>Power BI workspace"]
+    Publish --> Observe["Review + refresh<br/>KPI validation"]
+    Observe -.->|new CSV or schema change| Source
+```
+
+| Stage | Owner artifact | Lifecycle responsibility |
+|---|---|---|
+| **Source** | [`data/Sample - Superstore.csv`](../data/Sample%20-%20Superstore.csv) | Preserve the original 21-column dataset and document schema or provenance changes. |
+| **Extract** | `Fact_Orders` Power Query | Repoint the local file source, set encoding, promote headers, and refresh. |
+| **Transform** | `Fact_Orders` and calculated dimensions | Define fact grain, derived keys, date attributes, and descriptive dimensions consistently. |
+| **Model** | [`report/Mini_Demo.SemanticModel/`](../report/Mini_Demo.SemanticModel/) | Maintain relationships, cardinality, filter directions, DAX measures, and refresh metadata. |
+| **Consume** | [`report/Mini_Demo.Report/`](../report/Mini_Demo.Report/) | Bind visuals to approved fields and measures; validate filter and bookmark behavior. |
+| **Publish** | [`report/Mini_Demo.pbix`](../report/Mini_Demo.pbix) | Package the tested report and publish with workspace credentials configured. |
+
+### Refresh lifecycle
+
+1. Open `Mini_Demo.pbip` or `Mini_Demo.pbix` in Power BI Desktop.
+2. Repoint `Fact_Orders` to a local copy of the CSV if the absolute source path is invalid.
+3. Apply the query, refresh the semantic model, and confirm that row counts and key relationships remain valid.
+4. Check `Last_Refresh`, sales/profit totals, date coverage, and representative category/region values.
+5. Reopen the report and test slicers, drill-through, tooltips, bookmarks, and custom visuals.
+6. Publish only after Desktop validation; configure credentials and scheduled refresh in the target workspace.
+
+> [!IMPORTANT]
+> Automated repository validation checks structure, JSON, page definitions, and the CSV header. It does **not** refresh data, execute DAX, or validate rendered visuals.
+
+## Lineage and dependencies
+
+```mermaid
+flowchart TD
+    CSV["data/Sample - Superstore.csv"] --> PQ["Power Query M<br/>Fact_Orders"]
+    PQ --> FO["Fact_Orders<br/>order-line grain"]
+    FO --> DD["Dim_Date"]
+    FO --> DP["Dim_Product"]
+    FO --> DC["Dim_Customer"]
+    FO --> DG["Dim_Geography"]
+    FO --> RM["_Measures"]
+    DD -->|Order Date active| FO
+    DD -.->|Ship Date inactive| FO
+    DP --> FO
+    DC --> FO
+    DG --> FO
+    RM --> VIS["Executive Overview + Profit Drivers"]
+    FO --> VIS
+```
+
+- **Fact grain:** one row per Superstore order line, using `Order ID`, product, customer, geography, dates, and order-line measures.
+- **Dimension grain:** `Dim_Date` contains calendar rows; product, customer, and geography dimensions are derived from distinct source values.
+- **Filter path:** dimensions filter `Fact_Orders` through one-to-many relationships.
+- **Active date:** `Order Date` drives normal time intelligence and report filtering.
+- **Inactive date:** `Ship Date` is available only when DAX explicitly activates its relationship.
+- **Measure dependency:** `_Measures` may combine fact measures, dimension attributes, field parameters, and inactive relationship logic.
+- **Presentation dependency:** HTML and Deneb visuals consume TMDL measures or projected semantic-model fields through their report visual bindings.
+
+## Modeling standards
+
+- Keep facts numeric and additive in `Fact_Orders`; keep descriptive attributes in dimensions.
+- Use surrogate keys or stable source identifiers for each dimension relationship.
+- Prefer one active relationship per date/dimension role unless a documented DAX pattern requires otherwise.
+- Centralize reusable calculations in `_Measures`; avoid duplicating equivalent DAX in report visuals.
+- Preserve explicit filters, sort fields, and display folders when adding measures or calculated columns.
+- Do not introduce many-to-many relationships or bidirectional filtering without a documented business reason.
+- Test total, subtotal, page filter, slicer, and cross-filter behavior after any model or relationship change.
+
+## Change impact checklist
+
+| Change | Validate |
+|---|---|
+| CSV columns or source path | Power Query schema, encoding, 21 expected headers, local refresh, and source documentation. |
+| Fact or dimension table | Row grain, key uniqueness, relationships, totals, and existing measures. |
+| Relationship or date role | Filter direction, active/inactive behavior, time-intelligence measures, and cross-filter effects. |
+| DAX measure | Desktop values, format, subtotals, filter context, and HTML/Deneb consumers. |
+| Visual binding | Field names, tooltips, tab order, filters, bookmarks, and 4K rendering. |
+| Semantic model or PBIP | TMDL JSON structure and `python tools/validate_project.py`. |

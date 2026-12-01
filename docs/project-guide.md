@@ -28,7 +28,7 @@ The report layout was refined in December 2026 to improve visual hierarchy and n
 
 For details on editing Deneb specifications and HTML measures, using filter bookmarks, and maintaining the design system, see [Visuals, bookmarks & design](visuals-and-design.md).
 
-The standalone [`home-page.html`](../home-page.html) is the design preview for the dashboard's Home landing page. Read the [dashboard landing-page guide](landing-page.md) for its layout, static sample values, and relationship to the interactive Power BI page.
+The standalone [`html/home-page.html`](../html/home-page.html) is the design preview for the dashboard's Home landing page. Read the [dashboard landing-page guide](landing-page.md) for its layout, static sample values, and relationship to the interactive Power BI page.
 
 ## View the published report
 
@@ -51,20 +51,20 @@ The published report is public. Do not use a publish-to-web link for confidentia
 
 ## Open in Power BI Desktop
 
-- **Packaged report:** Open [`Mini_Demo.pbix`](../Mini_Demo.pbix) for the single-file report.
-- **Editable project:** Open [`Mini_Demo.pbip`](../Mini_Demo.pbip). The report and semantic model definitions are in [`Mini_Demo.Report/`](../Mini_Demo.Report/) and [`Mini_Demo.SemanticModel/`](../Mini_Demo.SemanticModel/).
+- **Packaged report:** Open [`report/Mini_Demo.pbix`](../report/Mini_Demo.pbix) for the single-file report.
+- **Editable project:** Open [`report/Mini_Demo.pbip`](../report/Mini_Demo.pbip). The report and semantic model definitions are in [`report/Mini_Demo.Report/`](../report/Mini_Demo.Report/) and [`report/Mini_Demo.SemanticModel/`](../report/Mini_Demo.SemanticModel/).
 
 The PBIP folders expose the report pages, model tables, relationships, and measures as project files. The PBIX is included as a packaged version for convenient viewing.
 
 ## Data source and portability
 
-`Fact_Orders` is populated from [`Sample - Superstore.csv`](../Sample%20-%20Superstore.csv), sourced from the [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final).
+`Fact_Orders` is populated from [`data/Sample - Superstore.csv`](../data/Sample%20-%20Superstore.csv), sourced from the [Superstore Dataset - Final on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final).
 
 The M query currently points to the original author's absolute Windows file path. On a different computer, refresh will require repointing the query to the local CSV:
 
 1. Open the PBIP project in Power BI Desktop.
 2. Select **Transform data** and choose the `Fact_Orders` query.
-3. Update the source step to reference the cloned `Sample - Superstore.csv` file, or introduce a path parameter for the local environment.
+3. Update the source step to reference the cloned [`data/Sample - Superstore.csv`](../data/Sample%20-%20Superstore.csv) file, or introduce a path parameter for the local environment.
 4. Apply the changes and refresh the model.
 
 The Power BI project files are intentionally preserved as supplied; the path limitation is documented here rather than edited in the model.

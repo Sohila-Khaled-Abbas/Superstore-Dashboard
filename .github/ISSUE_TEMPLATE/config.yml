@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Project and validation guide
+    url: https://github.com/Sohila-Khaled-Abbas/Superstore-Dashboard/blob/main/CONTRIBUTING.md
+    about: Review the contribution and validation workflow.
